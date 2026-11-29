@@ -57,6 +57,13 @@ spec:
                 memory: 128Mi
               limits:
                 memory: 512Mi
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
     service:
       app:
         controller: immich-frame
@@ -71,3 +78,15 @@ spec:
           - name: internal
             namespace: networking
             sectionName: https
+    persistence:
+      config:
+        forceRename: "{{ .Release.Name }}-zfs"
+        accessMode: ReadWriteOnce
+        size: 1Gi
+        storageClass: openebs-zfs-luddle
+        retain: true
+        globalMounts:
+          - path: /app/Config
+            subPath: config
+          - path: /home/ubuntu/.aspnet
+            subPath: aspnet

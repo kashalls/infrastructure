@@ -36,6 +36,12 @@ spec:
   dependsOn:
     - name: immich
   path: ./kubernetes/apps/default/immich/frame
+  components:
+    - ../../../../components/kopiur/backup
+  postBuild:
+    substitute:
+      APP: immich-frame-zfs
+      KOPIUR_CACHE_CAPACITY: 2Gi
   prune: true
   interval: 1h
   retryInterval: 1m
