@@ -1,0 +1,13 @@
+overlay:
+    image: siderolabs/sbc-raspberrypi
+    name: rpi_5
+    options:
+        # cma= on the kernel cmdline breaks the Pi 5 firmware mailbox; size CMA via the overlay instead
+        configTxtAppend: dtoverlay=vc4-kms-v3d,cma-256
+customization:
+    extraKernelArgs:
+        - vt.global_cursor_default=0
+        - loglevel=3
+    systemExtensions:
+        officialExtensions:
+            - siderolabs/vc4

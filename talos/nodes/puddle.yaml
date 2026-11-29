@@ -21,7 +21,7 @@ machine:
   kubelet:
     defaultRuntimeSeccompProfileEnabled: true
     disableManifestsDirectory: true
-    image: ghcr.io/siderolabs/kubelet:{{ ENV.KUBERNETES_VERSION }}
+    image: ghcr.io/siderolabs/kubelet:v1.37.3
     nodeIP:
       validSubnets: ["10.0.10.0/24"]
     extraConfig:
@@ -36,7 +36,7 @@ machine:
   nodeLabels:
     topology.kubernetes.io/zone: controlplane
   install:
-    image: factory.talos.dev/metal-installer/33e4bb6571dda2fc2f462776ef0efb8f4f7d333c25e783b345a73b8308a90bae:{{ ENV.TALOS_VERSION }}
+    image: factory.talos.dev/metal-installer/33e4bb6571dda2fc2f462776ef0efb8f4f7d333c25e783b345a73b8308a90bae:v1.14.7
     diskSelector:
       serial: 50026B76878F13D4
   token: op://Kubernetes/talos/TRUSTDINFO_TOKEN
@@ -91,14 +91,6 @@ nameservers:
   - address: 10.0.10.1
 searchDomains:
   disableDefault: true
----
-# yaml-language-server: $schema=https://raw.githubusercontent.com/siderolabs/talos/refs/heads/release-1.14/website/content/v1.14/schemas/config.schema.json
-apiVersion: v1alpha1
-kind: TimeSyncConfig
-ntp:
-  servers:
-    - pool.ntp.org
-    - time.cloudflare.com
 ---
 apiVersion: v1alpha1
 kind: SysctlConfig
@@ -159,7 +151,7 @@ configuration:
 ---
 apiVersion: v1alpha1
 kind: KubeAPIServerConfig
-image: registry.k8s.io/kube-apiserver:{{ ENV.KUBERNETES_VERSION }}
+image: registry.k8s.io/kube-apiserver:v1.37.3
 certExtraSANs: ["10.0.10.40"]
 extraArgs:
   enable-aggregator-routing: true
@@ -176,13 +168,13 @@ configuration:
 ---
 apiVersion: v1alpha1
 kind: KubeControllerManagerConfig
-image: registry.k8s.io/kube-controller-manager:{{ ENV.KUBERNETES_VERSION }}
+image: registry.k8s.io/kube-controller-manager:v1.37.3
 extraArgs:
   bind-address: 0.0.0.0
 ---
 apiVersion: v1alpha1
 kind: KubeSchedulerConfig
-image: registry.k8s.io/kube-scheduler:{{ ENV.KUBERNETES_VERSION }}
+image: registry.k8s.io/kube-scheduler:v1.37.3
 extraArgs:
   bind-address: 0.0.0.0
 ---
@@ -214,10 +206,6 @@ contents: |
   hard=True
   nconnect=16
   noatime=True
----
-apiVersion: v1alpha1
-kind: FilesystemTrimConfig
-interval: 168h0m0s
 ---
 apiVersion: v1alpha1
 kind: FilesystemScrubConfig

@@ -1,0 +1,32 @@
+# role: kiosk
+---
+version: v1alpha1
+machine:
+  ca:
+    crt: op://Kubernetes/talos-immich/CERTS_OS_CRT
+    key: op://Kubernetes/talos-immich/CERTS_OS_KEY
+  features:
+    diskQuotaSupport: true
+  token: op://Kubernetes/talos-immich/TRUSTDINFO_TOKEN
+  type: controlplane
+# Empty cluster section with no Kube* documents runs Talos without Kubernetes or etcd
+cluster: {}
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/siderolabs/talos/refs/heads/release-1.14/website/content/v1.14/schemas/config.schema.json
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+installer:
+  image: factory.talos.dev/metal-installer/25576e8789d26992cfba96626fdfa546489a5d8e3242e8ea0418e2e6b819d695:v1.14.7
+provisioning:
+  diskSelector:
+    match: disk.dev_path == "/dev/mmcblk0"
+---
+apiVersion: v1alpha1
+kind: HostnameConfig
+hostname: immich
+---
+apiVersion: v1alpha1
+kind: ContainerConfig
+name: kiosk
+args:
+  - https://example.com

@@ -19,6 +19,19 @@
   ignorePaths: [
     '**/resources/**',
   ],
+  customManagers: [
+    {
+      description: 'Process Kubernetes component images in Talos node configs',
+      customType: 'regex',
+      managerFilePatterns: [
+        '/talos\\/nodes\\/.+\\.ya?ml$/',
+      ],
+      matchStrings: [
+        'image:\\s*(?<depName>(?:ghcr\\.io\\/siderolabs\\/kubelet|registry\\.k8s\\.io\\/kube-[a-z-]+)):(?<currentValue>v\\S+)',
+      ],
+      datasourceTemplate: 'docker',
+    },
+  ],
   packageRules: [
     {
       description: 'Auto merge container digests',

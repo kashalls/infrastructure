@@ -1,0 +1,43 @@
+---
+apiVersion: v1alpha1
+kind: ContainerConfig
+name: kiosk
+image: ghcr.io/kashalls/cage-chromium:latest
+args:
+  - chromium
+  - --ozone-platform=wayland
+  - --kiosk
+  - --no-sandbox # Runs as root
+  - --no-first-run
+  - --noerrdialogs
+  - --disable-infobars
+  - --disable-session-crashed-bubble
+  - --user-data-dir=/tmp/chromium
+security:
+  profile: privileged # Only profile with access to /dev/dri, /dev/input and the tty
+network:
+  mode: host
+mounts:
+  - hostPath:
+      source: /run/udev # libinput needs the host udev database
+      destination: /run/udev
+      options: ["ro"]
+  - tmpfs:
+      destination: /run/xdg
+      size: 16MiB
+  - tmpfs:
+      destination: /tmp
+      size: 256MiB
+  - tmpfs:
+      destination: /dev/shm
+      size: 512MiB
+resources:
+  limits:
+    memory: 1536MiB
+dependsOn:
+  paths:
+    - /dev/dri/card0
+    - /run/udev
+  networks:
+    - connectivity
+  time: true
