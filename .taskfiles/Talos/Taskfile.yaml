@@ -58,7 +58,8 @@ tasks:
     desc: Upgrade Kubernetes to the version in the node config [NODE=puddle]
     cmds:
       - talosctl --context {{.NODE}} --nodes {{.ADDRESS}} upgrade-k8s --to {{.KUBERNETES_VERSION}}
-      - talosctl --context {{.NODE}} health --wait-timeout=10m --server=false
+      # Discovery is disabled, so the client-side check can't find control plane nodes on its own
+      - talosctl --context {{.NODE}} --nodes {{.ADDRESS}} health --wait-timeout=10m --server=false --control-plane-nodes {{.ADDRESS}}
     vars:
       NODE: '{{.NODE | default "puddle"}}'
       ADDRESS:
