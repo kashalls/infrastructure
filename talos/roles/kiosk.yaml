@@ -2,7 +2,13 @@
 apiVersion: v1alpha1
 kind: ContainerConfig
 name: kiosk
-image: ghcr.io/kashalls/cage-chromium:latest
+image: ghcr.io/kashalls/cage-chromium:156.0.8078.114@sha256:5b9b7f2219531419ac2c70e76640ed102c5a46aa0806e49f435e4281920aa2ac
+# seatd-launch drops the environment, so SEATD_VTBOUND would never reach seatd; start it directly
+entrypoint:
+  - sh
+  - -c
+  - seatd -u root & while [ ! -S /run/seatd.sock ]; do sleep 0.1; done; exec cage -d -- "$@"
+  - kiosk
 args:
   - chromium
   - --ozone-platform=wayland
@@ -13,11 +19,21 @@ args:
   - --disable-infobars
   - --disable-session-crashed-bubble
   - --user-data-dir=/tmp/chromium
+environment:
+  - SEATD_VTBOUND=0 # No /dev/tty* in the container, so the seat can't be bound to a VT
+  - LIBSEAT_BACKEND=seatd
 security:
-  profile: privileged # Only profile with access to /dev/dri, /dev/input and the tty
+  profile: privileged # Only profile with access to /dev/dri and /dev/input
 network:
   mode: host
 mounts:
+  # privileged allows all devices but doesn't create their nodes in the container's /dev
+  - hostPath:
+      source: /dev/dri
+      destination: /dev/dri
+  - hostPath:
+      source: /dev/input
+      destination: /dev/input
   - hostPath:
       source: /run/udev # libinput needs the host udev database
       destination: /run/udev
