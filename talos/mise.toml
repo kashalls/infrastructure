@@ -1,0 +1,102 @@
+[tasks.apply-node]
+extends = "node"
+description = "Apply Talos config to a node"
+usage = '''
+arg "<node>" help="Node to apply the config to (nodes/<node>.yaml and talosconfig context)"
+flag "--mode <mode>" default="auto" help="Apply mode for talosctl apply-config"
+flag "--dry-run" help="Show the config diff without applying it"
+'''
+run = '''
+# Nodes opt into a shared role with a "# role: <name>" first line
+role="$(grep -oP '^# role: \K\S+' "nodes/${usage_node}.yaml" || true)"
+base=global.yaml
+patches=()
+if [[ -n "$role" ]]; then
+    base="roles/${role}.yaml"
+    patches=(--patch @global.yaml)
+fi
+address="$(talosctl --context "$usage_node" config info -o json | jq -r -e '.endpoints[0]')"
+args=(--mode "$usage_mode")
+talosctl --context "$usage_node" -n "$address" get machineconfig &>/dev/null || args+=(--insecure)
+if [[ "${usage_dry_run:-false}" == "true" ]]; then args+=(--dry-run); fi
+op inject -i "nodes/${usage_node}.yaml" \
+    | talosctl machineconfig patch "$base" "${patches[@]}" --patch @/dev/stdin \
+    | talosctl --context "$usage_node" -n "$address" apply-config "${args[@]}" -f /dev/stdin
+'''
+
+[tasks.upgrade-node]
+extends = "node"
+description = "Upgrade Talos on a node to the installer image in its config"
+usage = 'arg "<node>" help="Node to upgrade"'
+run = '''
+role="$(grep -oP '^# role: \K\S+' "nodes/${usage_node}.yaml" || true)"
+address="$(talosctl --context "$usage_node" config info -o json | jq -r -e '.endpoints[0]')"
+image="$(grep -o -m1 'factory\.talos\.dev/[^[:space:]]*' "nodes/${usage_node}.yaml")"
+args=()
+if [[ "$role" == "kiosk" ]]; then args+=(--drain=false); fi
+talosctl --context "$usage_node" -n "$address" upgrade --image="$image" "${args[@]}"
+'''
+
+[tasks.upgrade-k8s]
+extends = "node"
+description = "Upgrade Kubernetes to the kubelet version in the node config"
+usage = 'arg "[node]" default="puddle" help="Node to upgrade Kubernetes on"'
+confirm = { message = "Upgrade Kubernetes on {{ usage.node }}?", default = "no" }
+run = '''
+version="$(yq 'select(document_index == 0).machine.kubelet.image | split(":") | .[1]' "nodes/${usage_node}.yaml")"
+curl -fsSL -o /dev/null "https://github.com/siderolabs/kubelet/releases/tag/${version}"
+address="$(talosctl --context "$usage_node" config info -o json | jq -r -e '.endpoints[0]')"
+talosctl --context "$usage_node" -n "$address" upgrade-k8s --to "$version"
+# Discovery is disabled, so the client-side check can't find control plane nodes on its own
+talosctl --context "$usage_node" -n "$address" health --wait-timeout=10m --server=false --control-plane-nodes "$address"
+'''
+
+[tasks.reboot-node]
+extends = "node"
+description = "Reboot a node"
+usage = '''
+arg "<node>" help="Node to reboot"
+flag "--mode <mode>" default="default" help="Reboot mode for talosctl reboot"
+'''
+run = '''
+address="$(talosctl --context "$usage_node" config info -o json | jq -r -e '.endpoints[0]')"
+talosctl --context "$usage_node" -n "$address" reboot --mode "$usage_mode"
+'''
+
+[tasks.reset-node]
+extends = "node"
+description = "Reset Talos on a node"
+usage = 'arg "<node>" help="Node to reset"'
+confirm = { message = "Reset Talos node {{ usage.node }}?", default = "no" }
+run = '''
+address="$(talosctl --context "$usage_node" config info -o json | jq -r -e '.endpoints[0]')"
+talosctl --context "$usage_node" reset -n "$address" --graceful=false
+'''
+
+[tasks.generate-kubeconfig]
+description = "Generate the kubeconfig for a cluster"
+usage = 'arg "[cluster]" default="puddle" help="talosconfig context of the cluster"'
+run = '''
+address="$(talosctl --context "$usage_cluster" config info -o json | jq -r -e '.endpoints[0]')"
+talosctl --context "$usage_cluster" kubeconfig -n "$address" --force "$(dirname "$KUBECONFIG")"
+'''
+
+[tasks.generate-iso]
+extends = "node"
+description = "Download a Talos ISO for a node and version"
+usage = '''
+arg "<node>" help="Node whose schematic to use"
+arg "<version>" help="Talos version"
+'''
+run = '''
+schematic="$(mise run //talos:generate-schematic "$usage_node")"
+curl -fL -o "talos-${usage_version}.iso" "https://factory.talos.dev/image/${schematic}/${usage_version}/metal-amd64.iso"
+'''
+
+[tasks.generate-schematic]
+extends = "node"
+description = "Generate a Talos schematic ID for a node"
+usage = 'arg "<node>" help="Node whose schematic to submit (schematics/<node>.yaml)"'
+run = '''
+curl -fsSX POST --data-binary "@schematics/${usage_node}.yaml" https://factory.talos.dev/schematics | jq -er '.id'
+'''

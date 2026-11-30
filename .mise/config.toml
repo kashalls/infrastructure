@@ -1,0 +1,27 @@
+min_version = "2026.11.3"
+monorepo_root = true
+
+[env]
+FLATE_PATH = "{{config_root}}/kubernetes/apps"
+KUBECONFIG = "{{config_root}}/kubernetes/kubeconfig"
+TALOSCONFIG = "{{config_root}}/talos/talosconfig"
+
+# Shell completion runs this outside the task environment, from the caller's directory.
+[task_templates.node]
+usage = '''
+complete "node" run="basename -s .yaml \"$(git rev-parse --show-toplevel)\"/talos/nodes/*.yaml"
+'''
+
+[tasks.log]
+hide = true
+run = "gum log -t rfc3339 -s -l"
+
+[task_config]
+cascade = true
+shell = "bash -euo pipefail -c"
+
+[monorepo]
+config_roots = ["bootstrap", "kubernetes", "talos"]
+
+[settings]
+task.quiet = true
