@@ -2,9 +2,15 @@ min_version = "2026.11.3"
 monorepo_root = true
 
 [env]
+FLATE_PATH = "{{config_root}}/kubernetes/apps"
 KUBECONFIG = "{{config_root}}/kubernetes/kubeconfig"
-SOPS_AGE_KEY_FILE = "{{config_root}}/age.key"
 TALOSCONFIG = "{{config_root}}/talos/talosconfig"
+
+# Shell completion runs this outside the task environment, from the caller's directory.
+[task_templates.node]
+usage = '''
+complete "node" run="basename -s .yaml \"$(git rev-parse --show-toplevel)\"/talos/nodes/*.yaml"
+'''
 
 [tasks.log]
 hide = true

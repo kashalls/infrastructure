@@ -1,4 +1,5 @@
 [tasks.apply-node]
+extends = "node"
 description = "Apply Talos config to a node"
 usage = '''
 arg "<node>" help="Node to apply the config to (nodes/<node>.yaml and talosconfig context)"
@@ -24,6 +25,7 @@ op inject -i "nodes/${usage_node}.yaml" \
 '''
 
 [tasks.upgrade-node]
+extends = "node"
 description = "Upgrade Talos on a node to the installer image in its config"
 usage = 'arg "<node>" help="Node to upgrade"'
 run = '''
@@ -36,6 +38,7 @@ talosctl --context "$usage_node" -n "$address" upgrade --image="$image" "${args[
 '''
 
 [tasks.upgrade-k8s]
+extends = "node"
 description = "Upgrade Kubernetes to the kubelet version in the node config"
 usage = 'arg "[node]" default="puddle" help="Node to upgrade Kubernetes on"'
 confirm = { message = "Upgrade Kubernetes on {{ usage.node }}?", default = "no" }
@@ -49,6 +52,7 @@ talosctl --context "$usage_node" -n "$address" health --wait-timeout=10m --serve
 '''
 
 [tasks.reboot-node]
+extends = "node"
 description = "Reboot a node"
 usage = '''
 arg "<node>" help="Node to reboot"
@@ -60,6 +64,7 @@ talosctl --context "$usage_node" -n "$address" reboot --mode "$usage_mode"
 '''
 
 [tasks.reset-node]
+extends = "node"
 description = "Reset Talos on a node"
 usage = 'arg "<node>" help="Node to reset"'
 confirm = { message = "Reset Talos node {{ usage.node }}?", default = "no" }
@@ -77,6 +82,7 @@ talosctl --context "$usage_cluster" kubeconfig -n "$address" --force "$(dirname 
 '''
 
 [tasks.generate-iso]
+extends = "node"
 description = "Download a Talos ISO for a node and version"
 usage = '''
 arg "<node>" help="Node whose schematic to use"
@@ -88,6 +94,7 @@ curl -fL -o "talos-${usage_version}.iso" "https://factory.talos.dev/image/${sche
 '''
 
 [tasks.generate-schematic]
+extends = "node"
 description = "Generate a Talos schematic ID for a node"
 usage = 'arg "<node>" help="Node whose schematic to submit (schematics/<node>.yaml)"'
 run = '''
