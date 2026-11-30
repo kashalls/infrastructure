@@ -52,7 +52,7 @@ resources:
     memory: 1536MiB
 dependsOn:
   paths:
-    - /dev/dri/card0
+    - /dev/dri/by-path/platform-axi:gpu-card
     - /run/udev
   networks:
     - connectivity
