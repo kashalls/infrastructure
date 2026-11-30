@@ -23,20 +23,6 @@ op inject -i "nodes/${usage_node}.yaml" \
     | talosctl --context "$usage_node" -n "$address" apply-config "${args[@]}" -f /dev/stdin
 '''
 
-[tasks.apply-cluster]
-description = "Apply Talos config to every node"
-usage = '''
-flag "--mode <mode>" default="auto" help="Apply mode for talosctl apply-config"
-flag "--dry-run" help="Show the config diff without applying it"
-'''
-run = '''
-args=(--mode "$usage_mode")
-if [[ "${usage_dry_run:-false}" == "true" ]]; then args+=(--dry-run); fi
-for f in nodes/*.yaml; do
-    mise run //talos:apply-node "$(basename "$f" .yaml)" "${args[@]}"
-done
-'''
-
 [tasks.upgrade-node]
 description = "Upgrade Talos on a node to the installer image in its config"
 usage = 'arg "<node>" help="Node to upgrade"'
@@ -47,14 +33,6 @@ image="$(grep -o -m1 'factory\.talos\.dev/[^[:space:]]*' "nodes/${usage_node}.ya
 args=()
 if [[ "$role" == "kiosk" ]]; then args+=(--drain=false); fi
 talosctl --context "$usage_node" -n "$address" upgrade --image="$image" "${args[@]}"
-'''
-
-[tasks.upgrade-cluster]
-description = "Upgrade Talos on every node"
-run = '''
-for f in nodes/*.yaml; do
-    mise run //talos:upgrade-node "$(basename "$f" .yaml)"
-done
 '''
 
 [tasks.upgrade-k8s]
@@ -81,15 +59,6 @@ address="$(talosctl --context "$usage_node" config info -o json | jq -r -e '.end
 talosctl --context "$usage_node" -n "$address" reboot --mode "$usage_mode"
 '''
 
-[tasks.reboot-cluster]
-description = "Reboot every node"
-usage = 'flag "--mode <mode>" default="default" help="Reboot mode for talosctl reboot"'
-run = '''
-for f in nodes/*.yaml; do
-    mise run //talos:reboot-node "$(basename "$f" .yaml)" --mode "$usage_mode"
-done
-'''
-
 [tasks.reset-node]
 description = "Reset Talos on a node"
 usage = 'arg "<node>" help="Node to reset"'
@@ -97,17 +66,6 @@ confirm = { message = "Reset Talos node {{ usage.node }}?", default = "no" }
 run = '''
 address="$(talosctl --context "$usage_node" config info -o json | jq -r -e '.endpoints[0]')"
 talosctl --context "$usage_node" reset -n "$address" --graceful=false
-'''
-
-[tasks.reset-cluster]
-description = "Reset Talos on every node"
-confirm = { message = "Reset Talos on every node?", default = "no" }
-run = '''
-for f in nodes/*.yaml; do
-    node="$(basename "$f" .yaml)"
-    address="$(talosctl --context "$node" config info -o json | jq -r -e '.endpoints[0]')"
-    talosctl --context "$node" reset -n "$address" --graceful=false
-done
 '''
 
 [tasks.generate-kubeconfig]
