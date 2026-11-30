@@ -41,7 +41,7 @@ tasks:
 
   upgrade-node:
     desc: Upgrade Talos on a single node [NODE=required]
-    cmd: talosctl --context {{.NODE}} --nodes {{.ADDRESS}} upgrade --image={{.TALOS_IMAGE}}
+    cmd: talosctl --context {{.NODE}} --nodes {{.ADDRESS}} upgrade --image={{.TALOS_IMAGE}} --drain=false
     vars:
       ADDRESS:
         sh: talosctl --context {{.NODE}} config info --output json | jq --raw-output '.endpoints[0]'
