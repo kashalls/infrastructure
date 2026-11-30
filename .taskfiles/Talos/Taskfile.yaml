@@ -41,8 +41,11 @@ tasks:
 
   upgrade-node:
     desc: Upgrade Talos on a single node [NODE=required]
-    cmd: talosctl --context {{.NODE}} --nodes {{.ADDRESS}} upgrade --image={{.TALOS_IMAGE}} --drain=false
+    cmd: talosctl --context {{.NODE}} --nodes {{.ADDRESS}} upgrade --image={{.TALOS_IMAGE}}{{if eq .ROLE "kiosk"}} --drain=false{{end}}
     vars:
+      ROLE:
+        sh: |-
+          grep --only-matching --perl-regexp '^# role: \K\S+' "{{.TALOS_DIR}}/nodes/{{.NODE}}.yaml" || true
       ADDRESS:
         sh: talosctl --context {{.NODE}} config info --output json | jq --raw-output '.endpoints[0]'
       TALOS_IMAGE:
