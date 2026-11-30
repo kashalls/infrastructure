@@ -16,7 +16,7 @@ cluster: {}
 apiVersion: v1alpha1
 kind: UnattendedInstallConfig
 installer:
-  image: factory.talos.dev/metal-installer/25576e8789d26992cfba96626fdfa546489a5d8e3242e8ea0418e2e6b819d695:v1.14.7
+  image: factory.talos.dev/metal-installer/25576e8789d26992cfba96626fdfa546489a5d8e3242e8ea0418e2e6b819d695:v1.15.0-beta.1
 provisioning:
   diskSelector:
     match: disk.dev_path == "/dev/mmcblk0"
@@ -29,4 +29,4 @@ apiVersion: v1alpha1
 kind: ContainerConfig
 name: kiosk
 args:
-  - https://google.com
+  - https://immich-frame.ok8.sh
