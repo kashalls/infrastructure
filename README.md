@@ -65,13 +65,12 @@ Most things are self-hosted, but a few critical pieces live in the cloud — to 
 |---------------------------------------------------------|----------------------------------------------------------------|----------------|
 | [1Password](https://1password.com/)                     | Secrets with [External Secrets](https://external-secrets.io/)  | ~$55/yr        |
 | [Cloudflare](https://www.cloudflare.com/)               | Domains, Workers, Pages, and R2                                | ~$240/yr       |
-| [Backblaze B2](https://www.backblaze.com/cloud-storage) | Backups                                                        | $1/m        |
+| [Backblaze B2](https://www.backblaze.com/cloud-storage) | Backups                                                        | ~$16/mo        |
 | [GitHub](https://github.com/)                           | Hosting this repository and continuous integration/deployments | Free           |
 | [Let's Encrypt](https://letsencrypt.org/)               | Issuing SSL Certificates with Cert Manager                     | Free           |
-| [Migadu](https://migadu.com/)                           | Email Hosting                                                  | ~$20/yr        |
 | [Pushover](https://pushover.net/)                       | Kubernetes Alerts and application notifications                | Free           |
 | [UniFi Site Manager](https://unifi.ui.com)              | UniFi External Access Management                               | Free           |
-|                                                         |                                                                | Total: ~$10/mo |
+|                                                         |                                                                | Total: ~$41/mo |
 
 ---
 
