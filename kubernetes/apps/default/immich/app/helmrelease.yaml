@@ -34,7 +34,7 @@ spec:
               tag: v3.4.2@sha256:fc880c1bf665b4aab1e74c15e56ab871225989cd546536e6b77e771869af06bd
             env:
               TZ: "America/Los_Angeles"
-              IMMICH_HOST: "::"
+              IMMICH_HOST: "0.0.0.0"
               IMMICH_TRUSTED_PROXIES: "172.31.0.0/16"
               IMMICH_MEDIA_LOCATION: &mediaLocation /library
               IMMICH_ALLOW_SETUP: "false"
