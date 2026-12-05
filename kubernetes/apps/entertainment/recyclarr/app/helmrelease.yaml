@@ -6,9 +6,12 @@ metadata:
   name: recyclarr
 spec:
   interval: 1h
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: recyclarr
+    spec:
+      url: oci://ghcr.io/recyclarr/charts/recyclarr
+      ref:
+        tag: 9.0.0
   install:
     remediation:
       retries: -1
