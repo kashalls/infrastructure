@@ -6,9 +6,12 @@ metadata:
   name: mineflayer-cp
 spec:
   interval: 1h
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: mineflayer-cp
+    spec:
+      url: oci://ghcr.io/kashalls/charts/mineflayer-cp
+      ref:
+        tag: 0.1.0
   values:
     image:
       repository: ghcr.io/kashalls/mineflayer-cp-panel
