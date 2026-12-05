@@ -12,6 +12,9 @@ spec:
     - name: onepassword
       namespace: external-secrets
   path: ./kubernetes/apps/networking/unifi-mcp/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: unifi-mcp
   prune: true
   wait: false
   interval: 1h

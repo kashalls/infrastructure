@@ -16,6 +16,10 @@ spec:
       namespace: observability
   interval: 1h
   path: ./kubernetes/apps/flux-system/flux-instance/app
+  sourceRef:
+    kind: GitRepository
+    name: home-kubernetes
+    namespace: flux-system
   prune: true
   retryInterval: 2m
   targetNamespace: *namespace

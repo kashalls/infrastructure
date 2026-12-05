@@ -11,6 +11,9 @@ spec:
       app.kubernetes.io/name: *app
   interval: 1h
   path: ./kubernetes/apps/entertainment/radarr/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: radarr
   components:
     - ../../../../components/kopiur/backup
   postBuild:

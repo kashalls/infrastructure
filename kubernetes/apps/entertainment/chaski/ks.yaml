@@ -11,6 +11,9 @@ spec:
       app.kubernetes.io/name: *app
   interval: 1h
   path: ./kubernetes/apps/entertainment/chaski/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: chaski
   prune: true
   targetNamespace: *namespace
   wait: false

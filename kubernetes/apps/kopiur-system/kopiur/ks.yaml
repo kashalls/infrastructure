@@ -14,6 +14,9 @@ spec:
     - name: openebs
       namespace: openebs-system
   path: ./kubernetes/apps/kopiur-system/kopiur/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: kopiur
   prune: true
   wait: true
   interval: 1h
@@ -35,6 +38,9 @@ spec:
     - name: kopiur
       namespace: kopiur-system
   path: ./kubernetes/apps/kopiur-system/kopiur/repository
+  sourceRef:
+    kind: ExternalArtifact
+    name: kopiur
   prune: true
   wait: false
   interval: 1h

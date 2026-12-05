@@ -11,6 +11,9 @@ spec:
     labels:
       app.kubernetes.io/name: *app
   path: ./kubernetes/apps/observability/victoria-logs/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: victoria-logs
   prune: true
   wait: false
   interval: 1h
@@ -31,6 +34,9 @@ spec:
     - name: victoria-logs
       namespace: observability
   path: ./kubernetes/apps/observability/victoria-logs/collector
+  sourceRef:
+    kind: ExternalArtifact
+    name: victoria-logs
   prune: true
   wait: false
   interval: 1h

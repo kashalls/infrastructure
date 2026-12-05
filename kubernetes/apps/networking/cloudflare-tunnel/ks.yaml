@@ -20,6 +20,9 @@ spec:
       - kind: Secret
         name: cloudflare-tunnel-id-secret
   path: ./kubernetes/apps/networking/cloudflare-tunnel/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: cloudflare-tunnel
   prune: false
   wait: true
   interval: 1h

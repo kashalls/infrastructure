@@ -14,6 +14,9 @@ spec:
     - name: onepassword
       namespace: external-secrets
   path: ./kubernetes/apps/observability/unpoller/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: unpoller
   prune: true
   wait: false
   interval: 1h

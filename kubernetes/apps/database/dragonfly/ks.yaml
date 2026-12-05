@@ -12,6 +12,9 @@ spec:
     - name: grafana-operator
       namespace: observability
   path: ./kubernetes/apps/database/dragonfly/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: dragonfly
   prune: true
   wait: true
   interval: 1h

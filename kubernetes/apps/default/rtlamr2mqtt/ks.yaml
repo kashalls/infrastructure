@@ -16,6 +16,9 @@ spec:
     - name: onepassword
       namespace: external-secrets
   path: ./kubernetes/apps/default/rtlamr2mqtt/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: rtlamr2mqtt
   prune: true
   wait: false
   interval: 1h

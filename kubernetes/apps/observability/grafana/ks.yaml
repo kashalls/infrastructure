@@ -11,6 +11,9 @@ spec:
     labels:
       app.kubernetes.io/name: *app
   path: ./kubernetes/apps/observability/grafana/operator
+  sourceRef:
+    kind: ExternalArtifact
+    name: grafana
   prune: true
   wait: true
   interval: 1h
@@ -31,6 +34,9 @@ spec:
     - name: grafana-operator
       namespace: *namespace
   path: ./kubernetes/apps/observability/grafana/instance
+  sourceRef:
+    kind: ExternalArtifact
+    name: grafana
   prune: true
   wait: false
   interval: 1h

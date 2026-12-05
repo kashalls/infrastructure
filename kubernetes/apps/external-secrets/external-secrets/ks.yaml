@@ -23,6 +23,9 @@ spec:
     - name: grafana-operator
       namespace: observability
   path: ./kubernetes/apps/external-secrets/external-secrets/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: external-secrets
   prune: true
   wait: true
   interval: 1h

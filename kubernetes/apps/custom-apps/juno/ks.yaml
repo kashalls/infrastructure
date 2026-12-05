@@ -14,6 +14,9 @@ spec:
     - name: onepassword
       namespace: external-secrets
   path: ./kubernetes/apps/custom-apps/juno/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: juno
   prune: true
   wait: false
   interval: 1h

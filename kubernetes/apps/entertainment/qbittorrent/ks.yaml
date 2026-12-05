@@ -11,6 +11,9 @@ spec:
       app.kubernetes.io/name: *app
   interval: 1h
   path: ./kubernetes/apps/entertainment/qbittorrent/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: qbittorrent
   components:
     - ../../../../components/kopiur/backup
   postBuild:

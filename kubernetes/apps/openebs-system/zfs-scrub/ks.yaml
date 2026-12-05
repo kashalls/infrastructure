@@ -11,6 +11,9 @@ spec:
     labels:
       app.kubernetes.io/name: *app
   path: ./kubernetes/apps/openebs-system/zfs-scrub/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: zfs-scrub
   prune: true
   wait: true
   interval: 1h

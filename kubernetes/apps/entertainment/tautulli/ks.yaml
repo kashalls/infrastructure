@@ -11,6 +11,9 @@ spec:
       app.kubernetes.io/name: *app
   interval: 1h
   path: ./kubernetes/apps/entertainment/tautulli/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: tautulli
   components:
     - ../../../../components/kopiur/backup
   postBuild:

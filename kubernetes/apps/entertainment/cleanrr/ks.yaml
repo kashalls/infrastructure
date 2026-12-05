@@ -11,6 +11,9 @@ spec:
       app.kubernetes.io/name: *app
   interval: 1h
   path: ./kubernetes/apps/entertainment/cleanrr/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: cleanrr
   prune: true
   targetNamespace: *namespace
   wait: false

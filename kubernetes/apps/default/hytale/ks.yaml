@@ -14,6 +14,9 @@ spec:
     - name: external-secrets
       namespace: external-secrets
   path: ./kubernetes/apps/default/hytale/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: hytale
   components:
     - ../../../../components/kopiur/backup
   postBuild:
