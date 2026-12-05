@@ -40,6 +40,10 @@ spec:
                   # kernel module by construction. Talos links it against musl,
                   # hence the alpine base.
                   export LD_LIBRARY_PATH=/hostlib
+
+                  # The ZFS extension links libblkid/libuuid from Talos' /usr/lib,
+                  # which kubelet cannot hostPath-mount.
+                  apk add --no-cache libblkid libuuid
                   ZPOOL=/hostsbin/zpool
                   failed=0
 
