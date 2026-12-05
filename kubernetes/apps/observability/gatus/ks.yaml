@@ -12,5 +12,8 @@ spec:
       app.kubernetes.io/name: *app
   interval: 1h
   path: ./kubernetes/apps/observability/gatus/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: gatus
   prune: true
   wait: false

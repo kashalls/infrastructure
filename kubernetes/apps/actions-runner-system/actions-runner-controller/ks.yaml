@@ -16,6 +16,9 @@ spec:
       namespace: *namespace
   interval: 1h
   path: ./kubernetes/apps/actions-runner-system/actions-runner-controller/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: actions-runner-controller
   prune: true
   targetNamespace: *namespace
   timeout: 5m
@@ -40,6 +43,9 @@ spec:
       namespace: openebs-system
   interval: 1h
   path: ./kubernetes/apps/actions-runner-system/actions-runner-controller/runners
+  sourceRef:
+    kind: ExternalArtifact
+    name: actions-runner-controller
   prune: true
   targetNamespace: *namespace
   timeout: 5m

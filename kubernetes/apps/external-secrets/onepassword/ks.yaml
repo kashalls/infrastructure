@@ -12,6 +12,9 @@ spec:
   dependsOn:
     - name: external-secrets
   path: ./kubernetes/apps/external-secrets/onepassword/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: onepassword
   prune: true
   timeout: 5m
   wait: true

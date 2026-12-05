@@ -24,6 +24,9 @@ spec:
       namespace: observability
   interval: 1h
   path: ./kubernetes/apps/cert-manager/cert-manager/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: cert-manager
   prune: true
   retryInterval: 1m
   targetNamespace: *namespace

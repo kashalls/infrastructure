@@ -22,6 +22,9 @@ spec:
     - name: onepassword
       namespace: external-secrets
   path: ./kubernetes/apps/networking/unifi-dns/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: unifi-dns
   prune: false
   wait: false
   interval: 1h

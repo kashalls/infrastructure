@@ -12,6 +12,9 @@ spec:
     - name: onepassword
       namespace: external-secrets
   path: ./kubernetes/apps/default/openclaw/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: openclaw
   components:
     - ../../../../components/kopiur/backup
   postBuild:

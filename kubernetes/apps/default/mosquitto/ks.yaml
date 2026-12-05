@@ -14,6 +14,9 @@ spec:
     - name: onepassword
       namespace: external-secrets
   path: ./kubernetes/apps/default/mosquitto/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: mosquitto
   components:
     - ../../../../components/kopiur/backup
   postBuild:

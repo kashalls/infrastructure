@@ -16,6 +16,9 @@ spec:
     - name: apirouter
       namespace: custom-apps
   path: ./kubernetes/apps/custom-apps/apis/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: apis
   prune: true
   wait: false
   interval: 1h

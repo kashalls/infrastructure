@@ -7,6 +7,9 @@ metadata:
 spec:
   interval: 1h
   path: ./kubernetes/apps/observability/snmp-exporter/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: snmp-exporter
   prune: true
   targetNamespace: observability
   wait: false

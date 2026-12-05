@@ -11,6 +11,9 @@ spec:
     labels:
       app.kubernetes.io/name: *app
   path: ./kubernetes/apps/default/mealie/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: mealie
   components:
     - ../../../../components/kopiur/backup
   postBuild:

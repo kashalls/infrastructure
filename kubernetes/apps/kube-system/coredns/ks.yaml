@@ -11,6 +11,9 @@ spec:
     labels:
       app.kubernetes.io/name: *app
   path: ./kubernetes/apps/kube-system/coredns/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: coredns
   prune: true
   wait: false
   interval: 1h

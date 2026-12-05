@@ -11,6 +11,9 @@ spec:
       app.kubernetes.io/name: *app
   interval: 1h
   path: ./kubernetes/apps/networking/envoy-gateway/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: envoy-gateway
   prune: true
   targetNamespace: *namespace
   timeout: 15m

@@ -15,6 +15,9 @@ spec:
       namespace: networking
   interval: 1h
   path: ./kubernetes/apps/networking/multus/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: multus
   prune: true
   timeout: 5m
 ---
@@ -32,6 +35,9 @@ spec:
       namespace: networking
   interval: 1h
   path: ./kubernetes/apps/networking/multus/networks
+  sourceRef:
+    kind: ExternalArtifact
+    name: multus
   prune: true
   timeout: 5m
   wait: true

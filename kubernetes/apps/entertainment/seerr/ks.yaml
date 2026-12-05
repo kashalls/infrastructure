@@ -11,6 +11,9 @@ spec:
       app.kubernetes.io/name: *app
   interval: 1h
   path: ./kubernetes/apps/entertainment/seerr/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: seerr
   components:
     - ../../../../components/kopiur/backup
   postBuild:

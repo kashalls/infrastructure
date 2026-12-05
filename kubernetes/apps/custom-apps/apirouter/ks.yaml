@@ -14,6 +14,9 @@ spec:
     - name: dragonfly
       namespace: database
   path: ./kubernetes/apps/custom-apps/apirouter/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: apirouter
   prune: true
   wait: false
   interval: 1h

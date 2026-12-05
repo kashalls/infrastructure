@@ -12,6 +12,9 @@ spec:
     - name: immich-postgres
       namespace: database
   path: ./kubernetes/apps/default/immich/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: immich
   components:
     - ../../../../components/kopiur/backup
   postBuild:
@@ -36,6 +39,9 @@ spec:
   dependsOn:
     - name: immich
   path: ./kubernetes/apps/default/immich/frame
+  sourceRef:
+    kind: ExternalArtifact
+    name: immich
   components:
     - ../../../../components/kopiur/backup
   postBuild:

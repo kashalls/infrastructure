@@ -16,6 +16,9 @@ spec:
     - name: mosquitto
       namespace: default
   path: ./kubernetes/apps/default/home-assistant/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: home-assistant
   components:
     - ../../../../components/kopiur/backup
   postBuild:
