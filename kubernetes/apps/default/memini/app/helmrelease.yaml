@@ -41,6 +41,9 @@ spec:
               MEMINI_EMBED_BASE_URL: https://api.openai.com/v1
               MEMINI_EMBED_MODEL: text-embedding-3-small
               MEMINI_EMBED_DIMS: "1536"
+              MEMINI_LLM_API: anthropic
+              MEMINI_LLM_BASE_URL: https://api.anthropic.com
+              MEMINI_LLM_MODEL: claude-sonnet-4-6
             envFrom:
               - secretRef:
                   name: memini-secret
