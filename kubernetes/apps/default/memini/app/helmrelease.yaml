@@ -38,9 +38,9 @@ spec:
               MEMINI_SQLITE_PATH: /data/memini.db
               MEMINI_UI_ENABLED: "true"
               MEMINI_LOG_FORMAT: json
-              MEMINI_EMBED_BASE_URL: https://api.openai.com/v1
-              MEMINI_EMBED_MODEL: text-embedding-3-small
-              MEMINI_EMBED_DIMS: "1536"
+              MEMINI_EMBED_BASE_URL: http://localhost:8081/v1
+              MEMINI_EMBED_MODEL: BAAI/bge-small-en-v1.5
+              MEMINI_EMBED_DIMS: "384"
               MEMINI_LLM_API: anthropic
               MEMINI_LLM_BASE_URL: https://api.anthropic.com
               MEMINI_LLM_MODEL: claude-sonnet-4-6
@@ -77,6 +77,48 @@ spec:
                 cpu: 10m
               limits:
                 memory: 512Mi
+          embeddings:
+            image:
+              repository: ghcr.io/huggingface/text-embeddings-inference
+              tag: cpu-1.10.1@sha256:65757d88b73e0a897d63716e4069116e90789b3dd7524dab420133f175e3718f
+            args:
+              - --model-id
+              - BAAI/bge-small-en-v1.5
+              - --port
+              - "8081"
+            env:
+              HUGGINGFACE_HUB_CACHE: /models
+            probes:
+              liveness: &embedProbes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: 8081
+                  periodSeconds: 15
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              readiness: *embedProbes
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: 8081
+                  periodSeconds: 5
+                  failureThreshold: 60
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 10m
+                memory: 512Mi
+              limits:
+                memory: 1Gi
     defaultPodOptions:
       securityContext:
         runAsNonRoot: true
@@ -117,5 +159,18 @@ spec:
         size: 5Gi
         storageClass: openebs-zfs-luddle
         retain: true
+        advancedMounts:
+          memini:
+            app:
+              - path: /data
+      models:
+        forceRename: "{{ .Release.Name }}-models"
+        accessMode: ReadWriteOnce
+        size: 1Gi
+        storageClass: openebs-zfs-luddle
+        advancedMounts:
+          memini:
+            embeddings:
+              - path: /models
       tmp:
         type: emptyDir
