@@ -28,5 +28,9 @@ hostname: immich
 apiVersion: v1alpha1
 kind: ContainerConfig
 name: kiosk
+image: ghcr.io/kashalls/cage-mpv:0.40.0@sha256:261e572ffa928aec327a5345568d902db3faf94b40aa3748c0cfa2ffa261e85e
 args:
-  - https://immich-frame.ok8.sh
+  - sh
+  - -c
+  - while :; do mpv --fs --no-osc --cursor-autohide=always --hwdec=auto-safe "$0"; sleep 5; done
+  - https://ersatztv.ok8.sh/iptv/channel/1.ts

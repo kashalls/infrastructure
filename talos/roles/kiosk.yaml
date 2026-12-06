@@ -9,16 +9,6 @@ entrypoint:
   - -c
   - seatd -u root & while [ ! -S /run/seatd.sock ]; do sleep 0.1; done; exec cage -d -- "$@"
   - kiosk
-args:
-  - chromium
-  - --ozone-platform=wayland
-  - --kiosk
-  - --no-sandbox # Runs as root
-  - --no-first-run
-  - --noerrdialogs
-  - --disable-infobars
-  - --disable-session-crashed-bubble
-  - --user-data-dir=/tmp/chromium
 environment:
   - SEATD_VTBOUND=0 # No /dev/tty* in the container, so the seat can't be bound to a VT
   - LIBSEAT_BACKEND=seatd
