@@ -29,4 +29,13 @@ apiVersion: v1alpha1
 kind: ContainerConfig
 name: kiosk
 args:
+  - chromium
+  - --ozone-platform=wayland
+  - --kiosk
+  - --no-sandbox # Runs as root
+  - --no-first-run
+  - --noerrdialogs
+  - --disable-infobars
+  - --disable-session-crashed-bubble
+  - --user-data-dir=/tmp/chromium
   - https://immich-frame.ok8.sh
