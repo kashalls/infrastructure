@@ -1,0 +1,71 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app zfs-exporter
+spec:
+  interval: 1h
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+      ref:
+        tag: 5.3.0
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      strategy: rollback
+      retries: 3
+  values:
+    controllers:
+      zfs-exporter:
+        type: daemonset
+        pod:
+          automountServiceAccountToken: false
+          nodeSelector:
+            kubernetes.io/hostname: puddle
+        containers:
+          app:
+            image:
+              repository: ghcr.io/kashalls/zfs_exporter
+              tag: v2.5.2-pool-status-e3180b7@sha256:ad1ea09b594bf72506424b8b006a7496fc145bfb52e2e3844e23e2f31f2c2e73
+            args:
+              - --collector.pool-status
+            probes:
+              liveness:
+                enabled: true
+              readiness:
+                enabled: true
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 128Mi
+            securityContext:
+              privileged: true
+              readOnlyRootFilesystem: true
+    service:
+      app:
+        clusterIP: None
+        ports:
+          http:
+            port: 9134
+    serviceMonitor:
+      app:
+        endpoints:
+          - port: http
+            scrapeTimeout: 30s
+    persistence:
+      host-root:
+        type: hostPath
+        hostPath: /
+        hostPathType: Directory
+        globalMounts:
+          - path: /host
+            readOnly: true
+            mountPropagation: HostToContainer
