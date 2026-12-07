@@ -30,7 +30,7 @@ spec:
           app:
             image:
               repository: ghcr.io/hononeko/miru
-              tag: 1.11.0@sha256:62e9f550485dbc93a14bc939226235788dd36e152f7f452672206212859e6321
+              tag: 2.1.0@sha256:012fecaa8a12af8d8b1c0e7b1fb28b304f5640a4eca2da5d94ff6c6e05bd1ac3
             env:
               MIRU_PORT: &port 8080
               MIRU_TRUST_PROXY_HEADERS: "true"
