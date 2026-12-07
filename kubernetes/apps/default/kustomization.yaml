@@ -13,6 +13,7 @@ resources:
   - ./hytale/ks.yaml
   - ./immich/ks.yaml
   - ./mealie/ks.yaml
+  - ./memini/ks.yaml
   - ./mosquitto/ks.yaml
   - ./openclaw/ks.yaml
   #- ./music-assistant/ks.yaml
