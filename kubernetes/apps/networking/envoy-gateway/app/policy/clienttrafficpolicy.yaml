@@ -14,7 +14,8 @@ spec:
       name: external
   clientIPDetection:
     xForwardedFor:
-      numTrustedHops: 1
+      trustedCIDRs:
+        - 172.30.0.0/16
   connection:
     bufferLimit: 4Mi
     maxAcceptPerSocketEvent: 0
@@ -23,6 +24,8 @@ spec:
     initialConnectionWindowSize: 8Mi
     onInvalidMessage: TerminateStream
   http3: {}
+  proxyProtocol:
+    optional: true
   tcpKeepalive: {}
   timeout:
     http:

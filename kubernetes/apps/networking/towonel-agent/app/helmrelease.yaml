@@ -37,8 +37,8 @@ spec:
               TOWONEL_AGENT_HEALTH_LISTEN_ADDR: 0.0.0.0:9090
               TOWONEL_AGENT_SERVICES: |-
                 [
-                  {"hostname": "ok8.sh", "origin": "envoy-external.{{ .Release.Namespace }}.svc.cluster.local:443", "proxy_protocol": "none"},
-                  {"hostname": "*.ok8.sh", "origin": "envoy-external.{{ .Release.Namespace }}.svc.cluster.local:443", "proxy_protocol": "none"}
+                  {"hostname": "ok8.sh", "origin": "envoy-external.{{ .Release.Namespace }}.svc.cluster.local:443"},
+                  {"hostname": "*.ok8.sh", "origin": "envoy-external.{{ .Release.Namespace }}.svc.cluster.local:443"}
                 ]
             envFrom:
               - secretRef:
