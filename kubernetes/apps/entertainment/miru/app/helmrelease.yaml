@@ -70,7 +70,7 @@ spec:
                     path: /healthz
                     port: *port
                   periodSeconds: 5
-                  failureThreshold: 30
+                  failureThreshold: 120
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
