@@ -31,6 +31,10 @@ spec:
       name: client
       namespace: *namespace
     - apiVersion: gateway.envoyproxy.io/v1alpha1
+      kind: ClientTrafficPolicy
+      name: client-external
+      namespace: *namespace
+    - apiVersion: gateway.envoyproxy.io/v1alpha1
       kind: BackendTrafficPolicy
       name: backend
       namespace: *namespace
