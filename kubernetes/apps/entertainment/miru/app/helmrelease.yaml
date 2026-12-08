@@ -31,6 +31,8 @@ spec:
     existingSecret: miru-secret
     server:
       trustProxyHeaders: true
+    tautulliCompat:
+      enabled: true
     updateCheck:
       enabled: false
     metrics:
