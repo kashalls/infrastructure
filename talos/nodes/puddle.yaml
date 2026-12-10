@@ -36,7 +36,7 @@ machine:
   nodeLabels:
     topology.kubernetes.io/zone: controlplane
   install:
-    image: factory.talos.dev/metal-installer/33e4bb6571dda2fc2f462776ef0efb8f4f7d333c25e783b345a73b8308a90bae:v1.14.7
+    image: factory.talos.dev/metal-installer/33e4bb6571dda2fc2f462776ef0efb8f4f7d333c25e783b345a73b8308a90bae:v1.14.8
     diskSelector:
       serial: 50026B76878F13D4
   token: op://Kubernetes/talos/TRUSTDINFO_TOKEN
