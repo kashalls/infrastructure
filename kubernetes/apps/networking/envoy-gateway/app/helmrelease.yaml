@@ -12,6 +12,10 @@ spec:
       url: oci://docker.io/envoyproxy/gateway-helm
       ref:
         tag: 1.10.0
+  install:
+    crds: CreateReplace
+  upgrade:
+    crds: CreateReplace
   values:
     hpa:
       enabled: true
