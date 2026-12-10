@@ -21,7 +21,7 @@ machine:
   kubelet:
     defaultRuntimeSeccompProfileEnabled: true
     disableManifestsDirectory: true
-    image: ghcr.io/siderolabs/kubelet:v1.37.3
+    image: ghcr.io/siderolabs/kubelet:v1.37.4
     nodeIP:
       validSubnets: ["10.0.10.0/24"]
     extraConfig:
@@ -151,7 +151,7 @@ configuration:
 ---
 apiVersion: v1alpha1
 kind: KubeAPIServerConfig
-image: registry.k8s.io/kube-apiserver:v1.37.3
+image: registry.k8s.io/kube-apiserver:v1.37.4
 certExtraSANs: ["10.0.10.40"]
 extraArgs:
   enable-aggregator-routing: true
@@ -168,13 +168,13 @@ configuration:
 ---
 apiVersion: v1alpha1
 kind: KubeControllerManagerConfig
-image: registry.k8s.io/kube-controller-manager:v1.37.3
+image: registry.k8s.io/kube-controller-manager:v1.37.4
 extraArgs:
   bind-address: 0.0.0.0
 ---
 apiVersion: v1alpha1
 kind: KubeSchedulerConfig
-image: registry.k8s.io/kube-scheduler:v1.37.3
+image: registry.k8s.io/kube-scheduler:v1.37.4
 extraArgs:
   bind-address: 0.0.0.0
 ---
