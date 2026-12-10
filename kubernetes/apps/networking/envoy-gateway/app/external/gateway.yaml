@@ -14,11 +14,13 @@ spec:
   gatewayClassName: envoy-external
   addresses:
     - type: IPAddress
-      value: &address 10.0.20.11
+      value: 10.0.20.11
+    - type: IPAddress
+      value: fddb:dead:beef:300::11
   infrastructure:
     annotations:
       external-dns.kubernetes.io/hostname: *hostname
-      lbipam.cilium.io/ips: *address
+      lbipam.cilium.io/ips: 10.0.20.11,fddb:dead:beef:300::11
     parametersRef:
       group: gateway.envoyproxy.io
       kind: EnvoyProxy

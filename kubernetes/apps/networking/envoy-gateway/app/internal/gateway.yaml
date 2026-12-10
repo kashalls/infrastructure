@@ -16,11 +16,13 @@ spec:
   gatewayClassName: envoy-internal
   addresses:
     - type: IPAddress
-      value: &address 10.0.20.10
+      value: 10.0.20.10
+    - type: IPAddress
+      value: fddb:dead:beef:300::10
   infrastructure:
     annotations:
       external-dns.kubernetes.io/hostname: *hostname
-      lbipam.cilium.io/ips: *address
+      lbipam.cilium.io/ips: 10.0.20.10,fddb:dead:beef:300::10
     parametersRef:
       group: gateway.envoyproxy.io
       kind: EnvoyProxy
