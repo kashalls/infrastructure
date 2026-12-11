@@ -51,11 +51,16 @@ jobs:
           cache: false
           install: false
 
+      - name: Checkout Base
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: git worktree add --detach "${RUNNER_TEMP}/base" "origin/${BASE_REF}"
+
       - name: Extract Images
         id: extract
         run: |
           echo 'images<<EOF' >> $GITHUB_OUTPUT
-          mise exec "github:home-operations/flate@${FLATE_VERSION}" -- flate diff images -p ./kubernetes/apps -o json >> $GITHUB_OUTPUT
+          mise exec "github:home-operations/flate@${FLATE_VERSION}" -- flate diff images -p ./kubernetes/apps -P "${RUNNER_TEMP}/base/kubernetes/apps" -o json >> $GITHUB_OUTPUT
           echo 'EOF' >> $GITHUB_OUTPUT
 
   pull:
