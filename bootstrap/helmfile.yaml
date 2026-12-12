@@ -49,6 +49,15 @@ releases:
     chart: oci://ghcr.io/external-secrets/charts/external-secrets
     version: 2.15.0
     needs: ["cert-manager/cert-manager"]
+    hooks:
+      - events: ['postsync']
+        command: kubectl
+        args:
+          - apply
+          - --server-side
+          - --field-manager=kustomize-controller
+          - --filename=../kubernetes/apps/external-secrets/onepassword/app/clustersecretstore.yaml
+        showlogs: true
 
   - name: flux-operator
     namespace: flux-system
@@ -66,21 +75,3 @@ releases:
     values:
       ["../kubernetes/apps/flux-system/flux-instance/app/helm-values.yaml"]
     needs: ["flux-system/flux-operator"]
-
-
-  - name: onepassword
-    namespace: external-secrets
-    chart: oci://ghcr.io/bjw-s-labs/helm/app-template
-    version: 5.4.0
-    values:
-      ["../kubernetes/apps/external-secrets/onepassword/app/helm-values.yaml"]
-    needs: ["external-secrets/external-secrets"]
-    hooks:
-      - events: ['postsync']
-        command: kubectl
-        args:
-          - apply
-          - --server-side
-          - --field-manager=kustomize-controller
-          - --filename=../kubernetes/apps/external-secrets/onepassword/app/clustersecretstore.yaml
-        showlogs: true
