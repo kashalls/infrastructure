@@ -30,6 +30,19 @@ spec:
         matchLabels:
           advertise: "bgp"
 ---
+# yaml-language-server: $schema=https://kubernetes-schemas.ok8.sh/cilium.io/ciliumbgppeerconfig_v2.json
+apiVersion: "cilium.io/v2"
+kind: CiliumBGPPeerConfig
+metadata:
+  name: cilium-bgp-peer-config-ipv6
+spec:
+  families:
+    - afi: ipv6
+      safi: unicast
+      advertisements:
+        matchLabels:
+          advertise: "bgp"
+---
 # yaml-language-server: $schema=https://kubernetes-schemas.ok8.sh/cilium.io/ciliumbgpclusterconfig_v2.json
 apiVersion: "cilium.io/v2"
 kind: CiliumBGPClusterConfig
@@ -48,6 +61,11 @@ spec:
           peerAddress: 10.0.10.1
           peerConfigRef:
             name: "cilium-bgp-peer-config-ipv4"
+        - name: unifi-ipv6
+          peerASN: 64513
+          peerAddress: "fddb:dead:beef::"
+          peerConfigRef:
+            name: "cilium-bgp-peer-config-ipv6"
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas.ok8.sh/cilium.io/ciliumloadbalancerippool_v2.json
 apiVersion: cilium.io/v2
@@ -59,3 +77,4 @@ spec:
   blocks:
     - start: 10.0.20.2
       stop: 10.0.20.127
+    - cidr: fddb:dead:beef:300::/112
