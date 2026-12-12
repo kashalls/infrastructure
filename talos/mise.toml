@@ -100,3 +100,30 @@ usage = 'arg "<node>" help="Node whose schematic to submit (schematics/<node>.ya
 run = '''
 curl -fsSX POST --data-binary "@schematics/${usage_node}.yaml" https://factory.talos.dev/schematics | jq -er '.id'
 '''
+
+[tasks.validate]
+description = "Validate every node's config with a generated secrets bundle"
+run = '''
+refs="$(talosctl gen secrets -o - | yq -o=json | jq -r '
+    [paths(scalars) as $p | {key: ($p | join("_") | ascii_upcase), value: getpath($p)}] | from_entries
+    | . + {SECRETS_ENCRYPTIONSECRET: .SECRETS_SECRETBOXENCRYPTIONSECRET, CERTS_KUBERNETES_SERVICEACCOUNT_KEY: .CERTS_K8SSERVICEACCOUNT_KEY}
+    | to_entries[] | "s|op://Kubernetes/[^/]*/\(.key)$|\(.value)|"')"
+for file in nodes/*.yaml; do
+    node="$(basename "$file" .yaml)"
+    role="$(grep -oP '^# role: \K\S+' "$file" || true)"
+    base=global.yaml
+    patches=()
+    if [[ -n "$role" ]]; then
+        base="roles/${role}.yaml"
+        patches=(--patch @global.yaml)
+    fi
+    patch="$(sed "$refs" "$file")"
+    if grep -q 'op://' <<<"$patch"; then
+        echo "$node: unmapped 1Password reference" >&2
+        exit 1
+    fi
+    echo "Validating $node"
+    talosctl machineconfig patch "$base" "${patches[@]}" --patch @/dev/stdin <<<"$patch" |
+        talosctl validate --strict --mode metal --config /dev/stdin
+done
+'''
