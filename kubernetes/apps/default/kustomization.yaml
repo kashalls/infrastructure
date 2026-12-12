@@ -9,11 +9,14 @@ replacements:
   - path: ../../components/replacements/ks.yaml
 resources:
   - ./atuin/ks.yaml
+  - ./continuwuity/ks.yaml
   - ./home-assistant/ks.yaml
   - ./hytale/ks.yaml
   - ./immich/ks.yaml
+  - ./juno/ks.yaml
   - ./mealie/ks.yaml
   - ./memini/ks.yaml
+  - ./mineflayer/ks.yaml
   - ./mosquitto/ks.yaml
   - ./openclaw/ks.yaml
   #- ./music-assistant/ks.yaml

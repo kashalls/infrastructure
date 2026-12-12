@@ -3,8 +3,8 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: &app juno
-  namespace: &namespace custom-apps
+  name: &app continuwuity
+  namespace: &namespace default
 spec:
   targetNamespace: *namespace
   commonMetadata:
@@ -13,10 +13,10 @@ spec:
   dependsOn:
     - name: onepassword
       namespace: external-secrets
-  path: ./kubernetes/apps/custom-apps/juno/app
+  path: ./kubernetes/apps/default/continuwuity/app
   sourceRef:
     kind: ExternalArtifact
-    name: juno
+    name: continuwuity
   prune: true
   wait: false
   interval: 1h
