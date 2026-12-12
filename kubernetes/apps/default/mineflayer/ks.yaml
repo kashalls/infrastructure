@@ -14,6 +14,12 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: mineflayer
+  components:
+    - ../../../../components/kopiur/backup
+  postBuild:
+    substitute:
+      APP: mineflayer-cp-zfs
+      KOPIUR_CACHE_CAPACITY: 2Gi
   prune: true
   wait: false
   interval: 1h

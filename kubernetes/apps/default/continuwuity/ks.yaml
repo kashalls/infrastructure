@@ -17,6 +17,12 @@ spec:
   sourceRef:
     kind: ExternalArtifact
     name: continuwuity
+  components:
+    - ../../../../components/kopiur/backup
+  postBuild:
+    substitute:
+      APP: continuwuity
+      KOPIUR_CACHE_CAPACITY: 5Gi
   prune: true
   wait: false
   interval: 1h
