@@ -28,4 +28,4 @@ metadata:
   name: cloudflare-tunnel-id-secret
   namespace: networking
 stringData:
-  CLOUDFLARE_TUNNEL_ID: op://Kubernetes/cloudflare/CLOUDFLARE_TUNNEL_ID
+  CLOUDFLARE_TUNNEL_ID: op://Kubernetes/cloudflare/TUNNEL_ID
