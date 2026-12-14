@@ -11,6 +11,7 @@
   dependencyDashboard: {
     title: 'Renovate Dashboard 🗡️',
   },
+  internalChecksFilter: 'strict',
   prBodyTemplate: '{{{header}}}{{{table}}}{{{warnings}}}{{{notes}}}{{{changelogs}}}{{{controls}}}{{{footer}}}',
   suppressNotifications: [
     'prEditedNotification',
