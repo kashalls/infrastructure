@@ -5,6 +5,7 @@ kind: EnvoyProxy
 metadata:
   name: envoy-internal
 spec:
+  ipFamily: DualStack
   telemetry:
     metrics:
       prometheus: {}
