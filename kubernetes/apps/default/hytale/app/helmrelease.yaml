@@ -33,7 +33,7 @@ spec:
             tty: true
             image:
               repository: ghcr.io/deinfreu/hytale-server
-              tag: v1.1.0@sha256:46f944d64f1f3284ba6d885d2824cb34c068ce4c70c5e1139aacc13861b4c76e
+              tag: 1.1.2@sha256:24602b85edc8877dcda09c973d3c6d2120df986af504fa06b0946aedc84862d7
             ports:
               - containerPort: &udpPort 5520
                 protocol: UDP
