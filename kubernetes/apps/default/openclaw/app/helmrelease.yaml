@@ -59,7 +59,7 @@ spec:
           app:
             image:
               repository: ghcr.io/openclaw/openclaw
-              tag: 2026.12.11-slim@sha256:1007e4f4368426a401df8d30816cb06bf64ba42e0a9963c32f6ffebbee945ea5
+              tag: 2026.12.13-slim@sha256:9e97ea5550ee4ebfc5074ab11b137a77fbd685058b84813ea335c8205e4ea141
             command: ["node", "/app/dist/index.js", "gateway", "run"]
             env:
               TZ: America/Los_Angeles
