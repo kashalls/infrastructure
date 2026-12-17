@@ -30,7 +30,7 @@ spec:
           app:
             image:
               repository: registry.erwanleboucher.dev/eleboucher/memini
-              tag: 0.7.45@sha256:dd2f2f8b3f358f45ef69f18fe1588bdf2ea639c1593466d0699b8aff7eccc9b4
+              tag: 0.7.47@sha256:ce37ab44bb1252a5a152c8319745d6b72a3b88b8fe8471f91f344681947c1091
             env:
               MEMINI_HTTP_ADDR: :8080
               MEMINI_METRICS_ADDR: :9090
