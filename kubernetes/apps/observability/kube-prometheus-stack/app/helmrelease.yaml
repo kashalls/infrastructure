@@ -25,6 +25,8 @@ spec:
       upgradeJob:
         enabled: true
         forceConflicts: true
+        podLabels:
+          app.kubernetes.io/name: kube-prometheus-stack-crds-upgrade
     cleanPrometheusOperatorObjectNames: true
     alertmanager:
       route:

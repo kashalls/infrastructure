@@ -5,6 +5,7 @@ kind: Kustomization
 namespace: actions-runner-system
 components:
   - ../../components/namespace
+  - ../../components/network-policy
 replacements:
   - path: ../../components/replacements/ks.yaml
 resources:
