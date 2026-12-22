@@ -1,0 +1,108 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: victoria-metrics
+spec:
+  interval: 1h
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/victoriametrics/helm-charts/victoria-metrics-k8s-stack
+      ref:
+        tag: 0.100.2
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      strategy: rollback
+      retries: 3
+  dependsOn:
+    - name: openebs
+      namespace: openebs-system
+  # Phase 1: runs alongside kube-prometheus-stack. The operator converts the existing
+  # ServiceMonitors/PodMonitors/PrometheusRules/ScrapeConfigs, so vmagent scrapes the same
+  # targets and vmalert evaluates the same rules. Exporters and control-plane scrapes stay
+  # owned by kube-prometheus-stack until cutover to avoid duplicate series.
+  values:
+    fullnameOverride: victoria-metrics
+    global:
+      image:
+        registry: quay.io
+    victoria-metrics-operator:
+      crds:
+        cleanup:
+          enabled: false
+      operator:
+        # Converted VM objects are removed when their Prometheus source objects are
+        enable_converter_ownership: true
+    grafana:
+      enabled: false
+    defaultDashboards:
+      enabled: false
+    # kube-prometheus-stack's PrometheusRules are converted and evaluated instead
+    defaultRules:
+      enabled: false
+    # Exporters and control-plane monitors come from kube-prometheus-stack for now
+    prometheus-node-exporter:
+      enabled: false
+    kube-state-metrics:
+      enabled: false
+    kubelet:
+      enabled: false
+    kubeApiServer:
+      enabled: false
+    kubeControllerManager:
+      enabled: false
+    coreDns:
+      enabled: false
+    kubeEtcd:
+      enabled: false
+    kubeScheduler:
+      enabled: false
+    # Alertmanager stays with kube-prometheus-stack until cutover. vmalert still evaluates
+    # every rule (recording rules feed the dashboards) but sends notifications nowhere,
+    # so nothing double-fires to Pushover or the heartbeat
+    alertmanager:
+      enabled: false
+    vmalert:
+      spec:
+        extraArgs:
+          notifier.blackhole: "true"
+    vmagent:
+      spec:
+        extraArgs:
+          # Hides dropped targets and pre-relabel labels on the targets page
+          promscrape.dropOriginalLabels: "true"
+          # kube-apiserver metrics can approach the 16 MiB default
+          promscrape.maxScrapeSize: 32MiB
+        resources:
+          requests:
+            cpu: 50m
+          limits:
+            memory: 1Gi
+        useStrictSecurity: true
+    vmsingle:
+      route:
+        enabled: true
+        hostnames: ["vmsingle.ok8.sh"]
+        parentRefs:
+          - name: internal
+            namespace: networking
+            sectionName: https
+      spec:
+        retentionPeriod: 1y
+        resources:
+          requests:
+            cpu: 150m
+          limits:
+            memory: 4Gi
+        storage:
+          storageClassName: openebs-zfs-luddle
+          resources:
+            requests:
+              storage: 100Gi
+        useStrictSecurity: true
