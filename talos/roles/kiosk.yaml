@@ -40,10 +40,11 @@ mounts:
 resources:
   limits:
     memory: 1536MiB
-dependsOn:
-  paths:
-    - /dev/dri/by-path/platform-axi:gpu-card
-    - /run/udev
-  networks:
-    - connectivity
-  time: true
+lifecycle:
+  dependsOn:
+    paths:
+      - /dev/dri/by-path/platform-axi:gpu-card
+      - /run/udev
+    network:
+      - connectivity
+    time: true
