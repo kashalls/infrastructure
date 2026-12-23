@@ -70,21 +70,11 @@ cluster:
   allowSchedulingOnControlPlanes: true
   discovery:
     enabled: false
-  etcd:
-    advertisedSubnets: ["10.0.10.0/24"]
-    ca:
-      crt: op://Kubernetes/talos/CERTS_ETCD_CRT
-      key: op://Kubernetes/talos/CERTS_ETCD_KEY
-    extraArgs:
-      listen-metrics-urls: http://0.0.0.0:2381
-      # Prevent database bloat with auto-compaction
-      auto-compaction-mode: periodic
-      auto-compaction-retention: "1h"
   secretboxEncryptionSecret: op://Kubernetes/talos/SECRETS_ENCRYPTIONSECRET
   serviceAccount:
     key: op://Kubernetes/talos/CERTS_KUBERNETES_SERVICEACCOUNT_KEY
 ---
-# yaml-language-server: $schema=https://raw.githubusercontent.com/siderolabs/talos/refs/heads/release-1.14/website/content/v1.14/schemas/config.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/siderolabs/talos/refs/heads/release-1.15/website/content/v1.15/schemas/config.schema.json
 apiVersion: v1alpha1
 kind: ResolverConfig
 nameservers:
@@ -121,6 +111,22 @@ params:
   sunrpc.tcp_slot_table_entries: "128"
   user.max_user_namespaces: "11255"
   vm.nr_hugepages: "1024"
+---
+# Takes plain PEM, unlike v1alpha1; the mise tasks decode the base64 values from 1Password
+apiVersion: v1alpha1
+kind: EtcdCAConfig
+issuingCA:
+  cert: op://Kubernetes/talos/CERTS_ETCD_CRT
+  key: op://Kubernetes/talos/CERTS_ETCD_KEY
+---
+apiVersion: v1alpha1
+kind: EtcdMemberConfig
+advertisedSubnets: ["10.0.10.0/24"]
+extraArgs:
+  listen-metrics-urls: http://0.0.0.0:2381
+  # Prevent database bloat with auto-compaction
+  auto-compaction-mode: periodic
+  auto-compaction-retention: "1h"
 ---
 # Talos stops injecting the default Node,RBAC authorizers once a KubeAPIServerConfig
 # document is present, so they must be declared explicitly or kube-apiserver crash-loops
