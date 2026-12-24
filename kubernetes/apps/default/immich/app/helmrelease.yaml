@@ -170,6 +170,8 @@ spec:
                 subPath: geocoding
               - path: /usr/src/app/.transformers_cache
                 subPath: transformers
+              - path: /cache
+                subPath: cache
       dev-dri:
         type: hostPath
         hostPath: /dev/dri
