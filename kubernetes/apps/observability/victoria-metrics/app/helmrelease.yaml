@@ -60,6 +60,10 @@ spec:
           enabled: false
         node-exporter-full:
           enabled: false
+    external:
+      grafana:
+        host: https://grafana.ok8.sh
+        datasource: prometheus
     extraRules:
       dockerhub-rules:
         groups:
@@ -81,6 +85,16 @@ spec:
                 expr: (kube_pod_container_status_restarts_total - kube_pod_container_status_restarts_total offset 10m >= 1) and ignoring (reason) min_over_time(kube_pod_container_status_last_terminated_reason{reason="OOMKilled"}[10m]) == 1
                 labels:
                   severity: critical
+      zfs-rules:
+        groups:
+          - name: zfs
+            rules:
+              - alert: ZfsUnexpectedPoolState
+                annotations:
+                  summary: ZFS pool {{ $labels.zpool }} on {{ $labels.instance }} is in an unexpected state {{ $labels.state }}
+                expr: node_zfs_zpool_state{state!="online"} > 0
+                labels:
+                  severity: critical
     prometheus-node-exporter:
       vmScrape:
         spec:
@@ -100,6 +114,14 @@ spec:
         - nodes=[*]
         - deployments=[*]
         - persistentvolumeclaims=[*]
+    kubelet:
+      vmScrape:
+        spec:
+          relabelConfigs:
+            - sourceLabels: [__metrics_path__]
+              targetLabel: metrics_path
+            - targetLabel: job
+              replacement: kubelet
     kubeApiServer:
       vmScrape:
         spec:
@@ -112,11 +134,11 @@ spec:
                 serverName: kubernetes
               metricRelabelConfigs:
                 - action: drop
-                  source_labels: [__name__]
-                  regex: (apiserver_request_duration_seconds|apiserver_request_body_size_bytes|etcd_request_duration_seconds|apiserver_watch_list_duration_seconds|apiserver_watch_cache_read_wait_seconds|apiserver_response_sizes|apiserver_watch_events_sizes)_bucket
-                - action: drop
                   source_labels: [__name__, le]
-                  regex: (apiserver_request_slo|apiserver_request_sli)_duration_seconds_bucket;(0\.15|0\.2|0\.3|0\.35|0\.4|0\.45|0\.6|0\.7|0\.8|0\.9|1\.25|1\.5|1\.75|2|3|3\.5|4|4\.5|6|7|8|9|15|20|40|45|50)(\.0)?
+                  regex: (etcd_request|apiserver_request_slo|apiserver_request_sli|apiserver_request)_duration_seconds_bucket;(0\.15|0\.2|0\.3|0\.35|0\.4|0\.45|0\.6|0\.7|0\.8|0\.9|1\.25|1\.5|1\.75|2|3|3\.5|4|4\.5|6|7|8|9|15|20|40|45|50)(\.0)?
+                - action: drop
+                  source_labels: [__name__]
+                  regex: (apiserver_request_body_size_bytes|apiserver_response_sizes|apiserver_storage_list_duration_seconds|apiserver_watch_cache_initialization_duration_seconds|apiserver_watch_cache_read_wait_seconds|apiserver_watch_events_dispatch_duration_seconds|apiserver_watch_events_sizes|apiserver_watch_list_duration_seconds|etcd_request_duration_seconds)_(bucket|count|sum)
     kubeControllerManager:
       vmScrape:
         spec:
@@ -142,6 +164,8 @@ spec:
             - port: http-metrics
               scheme: http
     alertmanager:
+      monzoTemplate:
+        enabled: false
       route:
         enabled: true
         hostnames: ["alertmanager.ok8.sh"]
@@ -223,6 +247,52 @@ spec:
                 token_file: /etc/vm/secrets/alertmanager-secret/ALERTMANAGER_PUSHOVER_TOKEN
                 user_key_file: /etc/vm/secrets/alertmanager-secret/PUSHOVER_USER_KEY
                 url_title: View in Alertmanager
+    vlsingle:
+      enabled: true
+      route:
+        enabled: true
+        hostnames: ["vlogs.ok8.sh"]
+        parentRefs:
+          - name: internal
+            namespace: networking
+            sectionName: https
+      spec:
+        retentionPeriod: 90d
+        retentionMaxDiskSpaceUsageBytes: 40GiB
+        resources:
+          requests:
+            cpu: 100m
+          limits:
+            memory: 4Gi
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1000
+          fsGroup: 2000
+        storage:
+          storageClassName: openebs-zfs-luddle
+          volumeName: pvc-b8f55019-3bc2-41cd-902b-5f80a1419989
+          resources:
+            requests:
+              storage: 50Gi
+        useStrictSecurity: true
+    vlagent:
+      enabled: true
+      spec:
+        k8sCollector:
+          decolorizeFields:
+            - _msg
+          streamFields:
+            - kubernetes.pod_name
+            - kubernetes.pod_namespace
+            - kubernetes.container_name
+            - kubernetes.pod_labels.app.kubernetes.io/name
+        remoteWriteSettings:
+          maxDiskUsagePerURL: 10GB
+        resources:
+          requests:
+            cpu: 10m
+          limits:
+            memory: 1Gi
     vmagent:
       spec:
         extraArgs:
