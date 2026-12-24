@@ -28,6 +28,8 @@ spec:
     global:
       image:
         registry: quay.io
+      license:
+        acceptEULA: true
     victoria-metrics-operator:
       crds:
         cleanup:
@@ -313,6 +315,8 @@ spec:
             namespace: networking
             sectionName: https
       spec:
+        extraArgs:
+          downsampling.period: 30d:5m,180d:1h
         retentionPeriod: 1y
         resources:
           requests:
