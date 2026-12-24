@@ -1,0 +1,26 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.networking.k8s.io/gateway_v1.json
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: mcp
+spec:
+  gatewayClassName: agentgateway
+  addresses:
+    - type: IPAddress
+      value: &address 10.0.20.12
+  infrastructure:
+    annotations:
+      lbipam.cilium.io/ips: *address
+  listeners:
+    - name: https
+      protocol: HTTPS
+      port: 443
+      hostname: mcp.ok8.sh
+      allowedRoutes:
+        namespaces:
+          from: Same
+      tls:
+        certificateRefs:
+          - kind: Secret
+            name: ok8-sh-tls
