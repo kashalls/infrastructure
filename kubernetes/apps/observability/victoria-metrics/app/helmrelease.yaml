@@ -23,10 +23,6 @@ spec:
   dependsOn:
     - name: openebs
       namespace: openebs-system
-  # Phase 1: runs alongside kube-prometheus-stack. The operator converts the existing
-  # ServiceMonitors/PodMonitors/PrometheusRules/ScrapeConfigs, so vmagent scrapes the same
-  # targets and vmalert evaluates the same rules. Exporters and control-plane scrapes stay
-  # owned by kube-prometheus-stack until cutover to avoid duplicate series.
   values:
     fullnameOverride: victoria-metrics
     global:
@@ -37,47 +33,198 @@ spec:
         cleanup:
           enabled: false
       operator:
-        # Converted VM objects are removed when their Prometheus source objects are
         enable_converter_ownership: true
     grafana:
       enabled: false
     defaultDashboards:
-      enabled: false
-    # kube-prometheus-stack's PrometheusRules are converted and evaluated instead
-    defaultRules:
-      enabled: false
-    # Exporters and control-plane monitors come from kube-prometheus-stack for now
+      grafanaOperator:
+        enabled: true
+        spec:
+          instanceSelector:
+            matchLabels:
+              dashboards: null
+              grafana.internal/instance: grafana
+          allowCrossNamespaceImport: true
+      sources:
+        kubernetes-views-global:
+          enabled: false
+        kubernetes-views-namespaces:
+          enabled: false
+        kubernetes-views-pods:
+          enabled: false
+        kubernetes-views-nodes:
+          enabled: false
+        kubernetes-system-api-server:
+          enabled: false
+        kubernetes-system-coredns:
+          enabled: false
+        node-exporter-full:
+          enabled: false
+    extraRules:
+      dockerhub-rules:
+        groups:
+          - name: dockerhub
+            rules:
+              - alert: DockerhubRateLimitRisk
+                annotations:
+                  summary: Kubernetes cluster Dockerhub rate limit risk
+                expr: count(time() - container_last_seen{image=~"(docker.io).*",container!=""} < 30) > 100
+                labels:
+                  severity: critical
+      oom-rules:
+        groups:
+          - name: oom
+            rules:
+              - alert: OomKilled
+                annotations:
+                  summary: Container {{ $labels.container }} in pod {{ $labels.namespace }}/{{ $labels.pod }} has been OOMKilled {{ $value }} times in the last 10 minutes.
+                expr: (kube_pod_container_status_restarts_total - kube_pod_container_status_restarts_total offset 10m >= 1) and ignoring (reason) min_over_time(kube_pod_container_status_last_terminated_reason{reason="OOMKilled"}[10m]) == 1
+                labels:
+                  severity: critical
     prometheus-node-exporter:
-      enabled: false
+      vmScrape:
+        spec:
+          endpoints:
+            - port: metrics
+              metricRelabelConfigs:
+                - action: drop
+                  source_labels: [mountpoint]
+                  regex: "/var/lib/kubelet/pods.+"
+              relabelConfigs:
+                - action: replace
+                  source_labels: [__meta_kubernetes_pod_node_name]
+                  target_label: kubernetes_node
     kube-state-metrics:
-      enabled: false
-    kubelet:
-      enabled: false
+      metricLabelsAllowlist:
+        - pods=[*]
+        - nodes=[*]
+        - deployments=[*]
+        - persistentvolumeclaims=[*]
     kubeApiServer:
-      enabled: false
+      vmScrape:
+        spec:
+          endpoints:
+            - bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+              port: https
+              scheme: https
+              tlsConfig:
+                caFile: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+                serverName: kubernetes
+              metricRelabelConfigs:
+                - action: drop
+                  source_labels: [__name__]
+                  regex: (apiserver_request_duration_seconds|apiserver_request_body_size_bytes|etcd_request_duration_seconds|apiserver_watch_list_duration_seconds|apiserver_watch_cache_read_wait_seconds|apiserver_response_sizes|apiserver_watch_events_sizes)_bucket
+                - action: drop
+                  source_labels: [__name__, le]
+                  regex: (apiserver_request_slo|apiserver_request_sli)_duration_seconds_bucket;(0\.15|0\.2|0\.3|0\.35|0\.4|0\.45|0\.6|0\.7|0\.8|0\.9|1\.25|1\.5|1\.75|2|3|3\.5|4|4\.5|6|7|8|9|15|20|40|45|50)(\.0)?
     kubeControllerManager:
-      enabled: false
-    coreDns:
-      enabled: false
-    kubeEtcd:
-      enabled: false
+      vmScrape:
+        spec:
+          endpoints: &controlPlaneEndpoints
+            - bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+              port: http-metrics
+              scheme: https
+              tlsConfig:
+                insecureSkipVerify: true
     kubeScheduler:
-      enabled: false
-    # Alertmanager stays with kube-prometheus-stack until cutover. vmalert still evaluates
-    # every rule (recording rules feed the dashboards) but sends notifications nowhere,
-    # so nothing double-fires to Pushover or the heartbeat
+      vmScrape:
+        spec:
+          endpoints: *controlPlaneEndpoints
+    kubeEtcd:
+      service:
+        port: 2381
+        targetPort: 2381
+        selector:
+          component: kube-controller-manager
+      vmScrape:
+        spec:
+          endpoints:
+            - port: http-metrics
+              scheme: http
     alertmanager:
-      enabled: false
-    vmalert:
+      route:
+        enabled: true
+        hostnames: ["alertmanager.ok8.sh"]
+        parentRefs:
+          - name: internal
+            namespace: networking
+            sectionName: https
       spec:
-        extraArgs:
-          notifier.blackhole: "true"
+        externalURL: https://alertmanager.ok8.sh
+        secrets: ["alertmanager-secret"]
+        storage:
+          volumeClaimTemplate:
+            spec:
+              storageClassName: openebs-zfs-luddle
+              resources:
+                requests:
+                  storage: 1Gi
+        useStrictSecurity: true
+      config:
+        global:
+          resolve_timeout: 5m
+        route:
+          group_by: ["alertname", "job"]
+          group_interval: 10m
+          group_wait: 1m
+          receiver: pushover
+          repeat_interval: 12h
+          routes:
+            - receiver: "null"
+              matchers: ['alertname="InfoInhibitor"']
+            - receiver: heartbeat
+              group_interval: 5m
+              group_wait: 0s
+              repeat_interval: 5m
+              matchers: ['alertname="Watchdog"']
+            - receiver: pushover
+              matchers: ['severity="critical"']
+        inhibit_rules:
+          - equal: ["alertname", "namespace"]
+            source_matchers: ['severity="critical"']
+            target_matchers: ['severity="warning"']
+        receivers:
+          - name: "null"
+          - name: heartbeat
+            webhook_configs:
+              - url_file: /etc/vm/secrets/alertmanager-secret/ALERTMANAGER_HEARTBEAT_URL
+          - name: pushover
+            pushover_configs:
+              - html: true
+                message: |-
+                  {{- range .Alerts }}
+                    {{- if ne .Annotations.description "" }}
+                      {{ .Annotations.description }}
+                    {{- else if ne .Annotations.summary "" }}
+                      {{ .Annotations.summary }}
+                    {{- else if ne .Annotations.message "" }}
+                      {{ .Annotations.message }}
+                    {{- else }}
+                      Alert description not available
+                    {{- end }}
+                    {{- if gt (len .Labels.SortedPairs) 0 }}
+                      <small>
+                        {{- range .Labels.SortedPairs }}
+                          <b>{{ .Name }}:</b> {{ .Value }}
+                        {{- end }}
+                      </small>
+                    {{- end }}
+                  {{- end }}
+                priority: |-
+                  {{ if eq .Status "firing" }}1{{ else }}0{{ end }}
+                send_resolved: true
+                sound: gamelan
+                title: >-
+                  [{{ .Status | toUpper }}{{ if eq .Status "firing" }}:{{ .Alerts.Firing | len }}{{ end }}]
+                  {{ .CommonLabels.alertname }}
+                ttl: 86400s
+                token_file: /etc/vm/secrets/alertmanager-secret/ALERTMANAGER_PUSHOVER_TOKEN
+                user_key_file: /etc/vm/secrets/alertmanager-secret/PUSHOVER_USER_KEY
+                url_title: View in Alertmanager
     vmagent:
       spec:
         extraArgs:
-          # Hides dropped targets and pre-relabel labels on the targets page
           promscrape.dropOriginalLabels: "true"
-          # kube-apiserver metrics can approach the 16 MiB default
           promscrape.maxScrapeSize: 32MiB
         resources:
           requests:
