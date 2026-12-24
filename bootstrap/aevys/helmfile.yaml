@@ -18,6 +18,15 @@ releases:
         ipv6:
           enabled: true
         ipv6NativeRoutingCIDR: fddb:dead:beef:400::/56
+    hooks:
+      - events: ['postsync']
+        command: kubectl
+        args:
+          - apply
+          - --server-side
+          - --field-manager=kustomize-controller
+          - --filename=networking.yaml
+        showlogs: true
 
   - name: coredns
     namespace: kube-system
@@ -73,4 +82,57 @@ releases:
           - --server-side
           - --field-manager=kustomize-controller
           - --filename=../../kubernetes/apps/external-secrets/onepassword/app/clustersecretstore.yaml
+        showlogs: true
+
+  - name: openebs
+    namespace: openebs-system
+    chart: oci://ghcr.io/openebs/charts/openebs
+    version: 4.6.2
+    values:
+      - localpv-provisioner:
+          localpv:
+            image:
+              registry: quay.io/
+          hostpathClass:
+            enabled: false
+          helperPod:
+            image:
+              registry: quay.io/
+        openebs-crds:
+          csi:
+            volumeSnapshots:
+              enabled: true
+              keep: true
+        zfs-localpv:
+          zfsNode:
+            encrKeysDir: /var/openebs-zfs-keys
+        lvm-localpv:
+          enabled: false
+        mayastor:
+          enabled: false
+        engines:
+          local:
+            lvm:
+              enabled: false
+            zfs:
+              enabled: true
+          replicated:
+            mayastor:
+              enabled: false
+        loki:
+          enabled: false
+        alloy:
+          enabled: false
+        minio:
+          enabled: false
+    needs: ["kube-system/coredns"]
+    hooks:
+      - events: ['postsync']
+        command: kubectl
+        args:
+          - apply
+          - --server-side
+          - --field-manager=kustomize-controller
+          - --filename=../../kubernetes/apps/openebs-system/openebs/app/storageclass-luddle.yaml
+          - --filename=../../kubernetes/apps/openebs-system/openebs/app/volumesnapshotclass-zfs.yaml
         showlogs: true
