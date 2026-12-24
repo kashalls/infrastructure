@@ -22,7 +22,7 @@ spec:
       retries: 3
   values:
     config:
-      prometheus: http://prometheus-operated.{{ .Release.Namespace }}.svc.cluster.local:9090
+      prometheus: http://vmsingle-victoria-metrics.{{ .Release.Namespace }}.svc.cluster.local:8428
       badges:
         - title: Talos
           id: talos_version
@@ -32,7 +32,7 @@ spec:
 
         - title: Kubernetes
           id: kubernetes_version
-          query: label_replace(kubernetes_build_info{service="kube-prometheus-stack-kube-controller-manager"}, "git_version", "$1", "git_version", "v(.+)")
+          query: label_replace(kubernetes_build_info{service="victoria-metrics-kube-controller-manager"}, "git_version", "$1", "git_version", "v(.+)")
           valueExpr: labels["git_version"]
           icon: si:kubernetes
 
