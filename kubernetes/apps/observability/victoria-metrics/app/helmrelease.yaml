@@ -151,6 +151,8 @@ spec:
             sectionName: https
       spec:
         externalURL: https://alertmanager.ok8.sh
+        image:
+          repository: prometheus/alertmanager
         secrets: ["alertmanager-secret"]
         storage:
           volumeClaimTemplate:
