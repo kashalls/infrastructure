@@ -1,0 +1,259 @@
+---
+version: v1alpha1
+machine:
+  ca:
+    crt: op://Kubernetes/talos-aevys/CERTS_OS_CRT
+    key: op://Kubernetes/talos-aevys/CERTS_OS_KEY
+  features:
+    apidCheckExtKeyUsage: true
+    diskQuotaSupport: true
+    hostDNS:
+      enabled: true
+      resolveMemberNames: true
+      forwardKubeDNSToHost: true # Requires Cilium socketLB features
+    kubePrism:
+      enabled: true
+      port: 7445
+    kubernetesTalosAPIAccess:
+      enabled: true
+      allowedRoles: ["os:admin"]
+      allowedKubernetesNamespaces: ["actions-runner-system", "system-upgrade"]
+  kubelet:
+    defaultRuntimeSeccompProfileEnabled: true
+    disableManifestsDirectory: true
+    image: ghcr.io/siderolabs/kubelet:v1.37.4
+    nodeIP:
+      validSubnets: ["10.0.10.0/24", "fddb:dead:beef::64/128"]
+    extraConfig:
+      maxPods: 250
+      crashLoopBackOff:
+        maxContainerRestartPeriod: 60s
+      imageMaximumGCAge: 168h
+      maxParallelImagePulls: 3
+      serializeImagePulls: false
+      shutdownGracePeriod: 90s
+      shutdownGracePeriodCriticalPods: 60s
+  nodeLabels:
+    topology.kubernetes.io/zone: controlplane
+  install:
+    image: factory.talos.dev/metal-installer/3342b094d94a1f54777eaaca9d3270c6c8077ad8d616902064f77f32b0c348d8:v1.15.0
+    diskSelector:
+      serial: 21022C5EF9A5
+  token: op://Kubernetes/talos-aevys/TRUSTDINFO_TOKEN
+  type: controlplane
+cluster:
+  ca:
+    crt: op://Kubernetes/talos-aevys/CERTS_K8S_CRT
+    key: op://Kubernetes/talos-aevys/CERTS_K8S_KEY
+  clusterName: aevys
+  controlPlane:
+    endpoint: https://10.0.10.64:6443
+  extraManifests:
+    # Gateway API CRDs are installed and owned by the envoy-gateway Helm chart
+    - # renovate: datasource=github-releases depName=prometheus-operator/prometheus-operator
+      https://github.com/prometheus-operator/prometheus-operator/releases/download/v0.86.2/stripped-down-crds.yaml
+  id: op://Kubernetes/talos-aevys/CLUSTER_ID
+  network:
+    cni:
+      name: none
+    dnsDomain: cluster.local
+    podSubnets: ["172.30.0.0/16", "fddb:dead:beef:400::/56"]
+    serviceSubnets: ["172.31.0.0/16", "fddb:dead:beef:500::/112"]
+  secret: op://Kubernetes/talos-aevys/CLUSTER_SECRET
+  token: op://Kubernetes/talos-aevys/SECRETS_BOOTSTRAPTOKEN
+  aggregatorCA:
+    crt: op://Kubernetes/talos-aevys/CERTS_K8SAGGREGATOR_CRT
+    key: op://Kubernetes/talos-aevys/CERTS_K8SAGGREGATOR_KEY
+  allowSchedulingOnControlPlanes: true
+  discovery:
+    enabled: false
+  etcd:
+    advertisedSubnets: ["10.0.10.0/24"]
+    ca:
+      crt: op://Kubernetes/talos-aevys/CERTS_ETCD_CRT
+      key: op://Kubernetes/talos-aevys/CERTS_ETCD_KEY
+    extraArgs:
+      listen-metrics-urls: http://0.0.0.0:2381
+      # Prevent database bloat with auto-compaction
+      auto-compaction-mode: periodic
+      auto-compaction-retention: "1h"
+  secretboxEncryptionSecret: op://Kubernetes/talos-aevys/SECRETS_ENCRYPTIONSECRET
+  serviceAccount:
+    key: op://Kubernetes/talos-aevys/CERTS_KUBERNETES_SERVICEACCOUNT_KEY
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/siderolabs/talos/refs/heads/release-1.14/website/content/v1.14/schemas/config.schema.json
+apiVersion: v1alpha1
+kind: ResolverConfig
+nameservers:
+  - address: 10.0.10.1
+searchDomains:
+  disableDefault: true
+---
+apiVersion: v1alpha1
+kind: SysctlConfig
+params:
+  fs.inotify.max_user_watches: "1048576" # Watchdog
+  fs.inotify.max_user_instances: "8192" # Watchdog
+  net.core.default_qdisc: fq
+  net.core.netdev_max_backlog: "50000"
+  net.core.somaxconn: "65535"
+  net.core.rmem_max: "67108864" # Cloudflared / QUIC
+  net.core.wmem_max: "67108864" # Cloudflared / QUIC
+  net.ipv4.neigh.default.gc_thresh1: "4096"
+  net.ipv4.neigh.default.gc_thresh2: "8192"
+  net.ipv4.neigh.default.gc_thresh3: "16384"
+  net.ipv4.ping_group_range: 0 2147483647
+  net.ipv4.tcp_congestion_control: bbr
+  net.ipv4.tcp_fastopen: "3" # Send and accept data in the opening SYN packet
+  net.ipv4.tcp_fin_timeout: "15" # Faster timeouts
+  net.ipv4.tcp_max_syn_backlog: "65535"
+  net.ipv4.tcp_mtu_probing: "1"
+  net.ipv4.tcp_notsent_lowat: "131072"
+  net.ipv4.tcp_slow_start_after_idle: "0"
+  net.ipv4.tcp_rmem: 4096 87380 33554432
+  net.ipv4.tcp_wmem: 4096 65536 33554432
+  net.ipv4.tcp_tw_reuse: "1" # Reuse sockets in TIME_WAIT
+  net.ipv4.tcp_window_scaling: "1"
+  net.ipv6.conf.bond0.accept_ra: "2" # Keep SLAAC/RA routes once Cilium enables IPv6 forwarding
+  sunrpc.tcp_max_slot_table_entries: "128"
+  sunrpc.tcp_slot_table_entries: "128"
+  user.max_user_namespaces: "11255"
+---
+# Talos stops injecting the default Node,RBAC authorizers once a KubeAPIServerConfig
+# document is present, so they must be declared explicitly or kube-apiserver crash-loops
+# with "authorizers: Required value: at least one authorization mode must be defined".
+apiVersion: v1alpha1
+kind: KubeAuthorizerConfig
+name: node
+type: Node
+---
+apiVersion: v1alpha1
+kind: KubeAuthorizerConfig
+name: rbac
+type: RBAC
+---
+# Same as above: KubeAPIServerConfig also disables the default authentication config
+# (kube-apiserver rejects --oidc-* extraArgs once --authentication-config is set, and
+# Talos always sets it), so this reproduces Talos's own DefaultAuthenticationConfig().
+apiVersion: v1alpha1
+kind: KubeAuthenticationConfig
+configuration:
+  anonymous:
+    conditions:
+      - path: /livez
+      - path: /readyz
+      - path: /healthz
+    enabled: true
+  jwt: []
+---
+apiVersion: v1alpha1
+kind: KubeAPIServerConfig
+image: registry.k8s.io/kube-apiserver:v1.37.4
+certExtraSANs: ["10.0.10.64"]
+extraArgs:
+  enable-aggregator-routing: true
+  feature-gates: MutatingAdmissionPolicy=true
+  runtime-config: admissionregistration.k8s.io/v1beta1=true
+---
+apiVersion: v1alpha1
+kind: KubeAuditPolicyConfig
+configuration:
+  apiVersion: audit.k8s.io/v1
+  kind: Policy
+  rules:
+    - level: Metadata
+---
+apiVersion: v1alpha1
+kind: KubeControllerManagerConfig
+image: registry.k8s.io/kube-controller-manager:v1.37.4
+extraArgs:
+  bind-address: 0.0.0.0
+---
+apiVersion: v1alpha1
+kind: KubeSchedulerConfig
+image: registry.k8s.io/kube-scheduler:v1.37.4
+extraArgs:
+  bind-address: 0.0.0.0
+---
+apiVersion: v1alpha1
+kind: KubeProxyConfig
+enabled: false
+---
+apiVersion: v1alpha1
+kind: KubeCoreDNSConfig
+enabled: false
+---
+# Required for Spegel: https://spegel.dev/docs/getting-started/#talos
+apiVersion: v1alpha1
+kind: CRICustomizationConfig
+name: spegel
+content: |
+  [plugins."io.containerd.cri.v1.images"]
+    discard_unpacked_layers = false
+  [plugins."io.containerd.cri.v1.runtime"]
+    device_ownership_from_security_context = true
+---
+apiVersion: v1alpha1
+kind: EtcFileConfig
+name: nfsmount.conf
+mode: 0o644
+contents: |
+  [ NFSMount_Global_Options ]
+  nfsvers=4.2
+  hard=True
+  nconnect=16
+  noatime=True
+---
+apiVersion: v1alpha1
+kind: FilesystemScrubConfig
+interval: 168h0m0s
+---
+apiVersion: v1alpha1
+kind: HostnameConfig
+hostname: aevys
+---
+apiVersion: v1alpha1
+kind: LinkAliasConfig
+name: net0
+selector:
+  match: mac(link.permanent_addr) == "04:7c:16:7a:2c:4a"
+---
+apiVersion: v1alpha1
+kind: BondConfig
+name: bond0
+links: [net0]
+bondMode: active-backup
+addresses:
+  - address: fddb:dead:beef::64/64
+---
+apiVersion: v1alpha1
+kind: DHCPv4Config
+name: bond0
+clientIdentifier: mac
+---
+apiVersion: v1alpha1
+kind: VLANConfig
+name: bond0.30
+parent: bond0
+vlanID: 30
+---
+apiVersion: v1alpha1
+kind: WatchdogTimerConfig
+device: /dev/watchdog0
+timeout: 5m
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: nvidia
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: nvidia_uvm
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: nvidia_drm
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: nvidia_modeset
