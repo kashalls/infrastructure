@@ -9,6 +9,9 @@ spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
+  dependsOn:
+    - name: unifi-policy-operator
+      namespace: networking
   interval: 1h
   path: ./kubernetes/apps/entertainment/qbittorrent/app
   sourceRef:

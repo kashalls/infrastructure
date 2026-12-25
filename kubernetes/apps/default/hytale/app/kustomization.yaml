@@ -6,6 +6,7 @@ resources:
   - ./ciliumnetworkpolicy.yaml
   - ./dnsendpoint.yaml
   - ./helmrelease.yaml
+  - ./portforward.yaml
   - ./pvc-zfs.yaml
 configMapGenerator:
   - name: hytale-configmap

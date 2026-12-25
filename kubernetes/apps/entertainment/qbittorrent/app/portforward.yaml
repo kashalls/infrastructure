@@ -1,0 +1,13 @@
+---
+apiVersion: unifi.ok8.sh/v1alpha1
+kind: PortForward
+metadata:
+  name: qbittorrent
+spec:
+  consoleRef:
+    name: home
+  protocol: TCP
+  port: 50413
+  targetRef:
+    name: qbittorrent
+    port: 50413

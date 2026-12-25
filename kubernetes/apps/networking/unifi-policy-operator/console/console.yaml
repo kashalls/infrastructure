@@ -12,9 +12,15 @@ spec:
   sites:
     - name: Default
       allow:
+        namespaces:
+          matchExpressions:
+            - key: kubernetes.io/metadata.name
+              operator: In
+              values: [default, entertainment]
         portForwards:
           # The lb-pool CiliumLoadBalancerIPPool
           targets: [10.0.20.0/26]
+          ports: ["5520", "50413"]
         zonePairs:
           - from: Dmz
             to: IoT
