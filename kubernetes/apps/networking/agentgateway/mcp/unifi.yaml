@@ -34,7 +34,64 @@ spec:
         - path:
             type: PathPrefix
             value: /unifi
+        - path:
+            type: Exact
+            value: /.well-known/oauth-protected-resource/unifi
       backendRefs:
         - group: agentgateway.dev
           kind: AgentgatewayBackend
           name: unifi
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: mcp-unifi-authentication
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: mcp-unifi
+  traffic:
+    jwtAuthentication:
+      mode: Strict
+      providers:
+        - issuer: https://id.ok8.sh
+          audiences:
+            - https://mcp.ok8.sh/unifi
+          jwks:
+            remote:
+              jwksPath: .well-known/jwks.json
+              backendRef:
+                group: ""
+                kind: Service
+                name: pocket-id
+                port: 1411
+      mcp:
+        resourceMetadata:
+          resource: https://mcp.ok8.sh/unifi
+          scopesSupported:
+            - openid
+            - groups
+            - offline_access
+            - unifi:use
+          bearerMethodsSupported:
+            - header
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: mcp-unifi-authorization
+spec:
+  targetRefs:
+    - group: agentgateway.dev
+      kind: AgentgatewayBackend
+      name: unifi
+  backend:
+    mcp:
+      authorization:
+        action: Require
+        policy:
+          matchExpressions:
+            - '"mcp-unifi" in jwt.groups'

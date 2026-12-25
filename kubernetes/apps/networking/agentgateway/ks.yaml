@@ -29,8 +29,8 @@ spec:
       app.kubernetes.io/name: *app
   dependsOn:
     - name: agentgateway
-    - name: onepassword
-      namespace: external-secrets
+    - name: pocket-id
+    - name: unifi-mcp
   path: ./kubernetes/apps/networking/agentgateway/mcp
   sourceRef:
     kind: ExternalArtifact
