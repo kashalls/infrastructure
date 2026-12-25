@@ -17,3 +17,4 @@ resources:
   - ./pocket-id/ks.yaml
   - ./unifi-dns/ks.yaml
   - ./unifi-mcp/ks.yaml
+  - ./unifi-policy-operator/ks.yaml

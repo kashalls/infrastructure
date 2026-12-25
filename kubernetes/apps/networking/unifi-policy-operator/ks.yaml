@@ -8,7 +8,7 @@ spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
-  path: ./kubernetes/apps/unifi-system/unifi-policy-operator/app
+  path: ./kubernetes/apps/networking/unifi-policy-operator/app
   sourceRef:
     kind: ExternalArtifact
     name: unifi-policy-operator
@@ -31,7 +31,7 @@ spec:
     - name: unifi-policy-operator
     - name: onepassword
       namespace: external-secrets
-  path: ./kubernetes/apps/unifi-system/unifi-policy-operator/console
+  path: ./kubernetes/apps/networking/unifi-policy-operator/console
   sourceRef:
     kind: ExternalArtifact
     name: unifi-policy-operator

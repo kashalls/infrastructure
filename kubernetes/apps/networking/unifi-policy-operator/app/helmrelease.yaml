@@ -11,7 +11,7 @@ spec:
     spec:
       url: oci://ghcr.io/kashalls/charts/unifi-policy-operator
       ref:
-        tag: 0.1.0
+        tag: 0.1.1
   install:
     crds: CreateReplace
     remediation:
@@ -23,6 +23,9 @@ spec:
       strategy: rollback
       retries: 3
   values:
+    rbac:
+      secretNames:
+        - unifi-policy-operator-secret
     resources:
       requests:
         cpu: 10m
