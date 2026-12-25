@@ -17,6 +17,9 @@ spec:
       # Generous ceiling for the initial seed upload; steady-state runs are incremental
       activeDeadlineSeconds: 86400
       template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: kopia-b2
         spec:
           nodeName: puddle
           # Never (not OnFailure) so each retry is a fresh pod and failed pods

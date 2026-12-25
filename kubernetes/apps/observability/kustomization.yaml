@@ -5,6 +5,7 @@ kind: Kustomization
 namespace: observability
 components:
   - ../../components/namespace
+  - ../../components/network-policy
 replacements:
   - path: ../../components/replacements/ks.yaml
 resources:
