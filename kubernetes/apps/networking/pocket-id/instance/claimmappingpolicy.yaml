@@ -1,0 +1,18 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/aclerici38/pocket-id-operator/v1.2.0/dist/schemas/pocketidclaimmappingpolicy_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDClaimMappingPolicy
+metadata:
+  name: default
+spec:
+  name: Default with groups in access tokens
+  isDefault: true
+  inheritBuiltIn: true
+  claimMappings:
+    - claimName: groups
+      sourceType: user_field
+      sourceValue: groups
+      scopes: ["groups"]
+      accessToken: true
+      idToken: true
+      userInfo: true
