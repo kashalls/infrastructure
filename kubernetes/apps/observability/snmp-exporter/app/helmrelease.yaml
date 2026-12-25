@@ -16,11 +16,19 @@ spec:
     fullnameOverride: *app
     extraArgs:
       - "--config.file=/config/snmp.yaml"
+      - "--config.file=/config/auths.yaml"
     extraConfigmapMounts:
       - name: &name rfc1628-ups-configmap
         mountPath: /config/snmp.yaml
         subPath: snmp.yaml
         configMap: *name
+        readOnly: true
+        defaultMode: 420
+    extraSecretMounts:
+      - name: &auth snmp-exporter-auth
+        mountPath: /config/auths.yaml
+        subPath: auths.yaml
+        secretName: *auth
         readOnly: true
         defaultMode: 420
     serviceMonitor:
@@ -29,7 +37,7 @@ spec:
         - name: rackups
           target: ups.outsideour.casa
           module: [rfc1628_ups]
-          auth: [public_v1]
+          auth: [rackups_v3]
       path: /snmp
       scrapeTimeout: 10s
       relabelings:
