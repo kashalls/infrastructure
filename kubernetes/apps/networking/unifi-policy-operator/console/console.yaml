@@ -6,6 +6,7 @@ metadata:
 spec:
   url: https://10.0.1.1
   insecureSkipTLSVerify: true
+  mode: Enforce
   clusterID: puddle
   credentialsSecretRef:
     name: unifi-policy-operator-secret
@@ -20,7 +21,7 @@ spec:
         portForwards:
           # The lb-pool CiliumLoadBalancerIPPool
           targets: [10.0.20.0/26]
-          ports: ["5520", "50413"]
+          ports: ["5520", "50413", "59999"]
         zonePairs:
           - from: Dmz
             to: IoT
