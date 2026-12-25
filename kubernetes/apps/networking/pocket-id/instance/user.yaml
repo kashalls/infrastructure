@@ -10,4 +10,3 @@ spec:
     valueFrom:
       name: pocket-id-secret
       key: ADMIN_EMAIL
-  loginCodeOnCreate: true
