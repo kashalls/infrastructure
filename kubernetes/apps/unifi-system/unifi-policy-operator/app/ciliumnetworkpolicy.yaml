@@ -1,0 +1,24 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: unifi-policy-operator
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: unifi-policy-operator
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+    # UniFi controller
+    - toCIDR:
+        - 10.0.1.1/32
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

@@ -1,0 +1,42 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app unifi-policy-operator
+spec:
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+  path: ./kubernetes/apps/unifi-system/unifi-policy-operator/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: unifi-policy-operator
+  prune: true
+  wait: true
+  interval: 1h
+  retryInterval: 1m
+  timeout: 5m
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: unifi-policy-operator-console
+spec:
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: unifi-policy-operator
+  dependsOn:
+    - name: unifi-policy-operator
+    - name: onepassword
+      namespace: external-secrets
+  path: ./kubernetes/apps/unifi-system/unifi-policy-operator/console
+  sourceRef:
+    kind: ExternalArtifact
+    name: unifi-policy-operator
+  prune: true
+  wait: true
+  interval: 1h
+  retryInterval: 1m
+  timeout: 5m

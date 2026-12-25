@@ -1,0 +1,20 @@
+---
+apiVersion: unifi.ok8.sh/v1alpha1
+kind: Console
+metadata:
+  name: home
+spec:
+  url: https://10.0.1.1
+  insecureSkipTLSVerify: true
+  clusterID: puddle
+  credentialsSecretRef:
+    name: unifi-policy-operator-secret
+  sites:
+    - name: Default
+      allow:
+        portForwards:
+          # The lb-pool CiliumLoadBalancerIPPool
+          targets: [10.0.20.0/26]
+        zonePairs:
+          - from: Dmz
+            to: IoT
