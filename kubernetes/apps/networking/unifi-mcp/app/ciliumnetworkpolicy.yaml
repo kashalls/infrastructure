@@ -17,6 +17,14 @@ spec:
         - ports:
             - port: "3000"
               protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: networking
+            gateway.networking.k8s.io/gateway-name: mcp
+      toPorts:
+        - ports:
+            - port: "3000"
+              protocol: TCP
     # Configured at runtime, not visible in this repo
     - fromEndpoints:
         - matchLabels:
