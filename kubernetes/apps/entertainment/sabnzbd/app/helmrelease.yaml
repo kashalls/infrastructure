@@ -33,6 +33,8 @@ spec:
               CROSS_SEED_HOST: cross-seed.entertainment.svc.cluster.local
               TZ: America/Los_Angeles
               SABNZBD__PORT: &port 80
+              SABNZBD__VERIFY_XFF_HEADER: "1"
+              SABNZBD__XFF_TRUSTED_HOSTS: 172.30.0.0/24
               SABNZBD__HOST_WHITELIST_ENTRIES: >-
                 sabnzbd,
                 sabnzbd.entertainment,
