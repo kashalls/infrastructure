@@ -20,8 +20,8 @@ spec:
   egress:
     - toEndpoints:
         - matchLabels:
-            app.kubernetes.io/name: prometheus
+            app.kubernetes.io/name: vmsingle
       toPorts:
         - ports:
-            - port: "9090"
+            - port: "8428"
               protocol: TCP

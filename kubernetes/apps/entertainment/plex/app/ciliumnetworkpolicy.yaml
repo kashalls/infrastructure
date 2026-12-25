@@ -34,6 +34,14 @@ spec:
         - ports:
             - port: "32400"
               protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: default
+            app.kubernetes.io/name: home-assistant
+      toPorts:
+        - ports:
+            - port: "32400"
+              protocol: TCP
     # LAN clients through the LoadBalancer
     - fromCIDR:
         - 10.0.0.0/8

@@ -45,6 +45,15 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
+    # Apps configured by their public ok8.sh URL
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: networking
+            gateway.envoyproxy.io/owning-gateway-name: external
+      toPorts:
+        - ports:
+            - port: "10443"
+              protocol: TCP
     - toCIDRSet:
         - cidr: 0.0.0.0/0
           except:

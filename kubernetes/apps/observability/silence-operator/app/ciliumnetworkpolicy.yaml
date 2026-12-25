@@ -19,7 +19,7 @@ spec:
               protocol: TCP
     - toEndpoints:
         - matchLabels:
-            app.kubernetes.io/name: alertmanager
+            app.kubernetes.io/name: vmalertmanager
       toPorts:
         - ports:
             - port: "9093"
