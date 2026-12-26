@@ -9,7 +9,7 @@ spec:
     targets:
       - name: flux
         static:
-          host: flux-operator-mcp.networking.svc.cluster.local
+          host: flux-operator-mcp.flux-system.svc.cluster.local
           port: 9090
           path: /mcp
           protocol: StreamableHTTP
