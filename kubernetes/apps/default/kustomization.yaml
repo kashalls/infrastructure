@@ -20,6 +20,7 @@ resources:
   - ./mineflayer/ks.yaml
   - ./mosquitto/ks.yaml
   - ./openclaw/ks.yaml
+  - ./paseo/ks.yaml
   #- ./music-assistant/ks.yaml
   #- ./rtlamr2mqtt/ks.yaml
   - ./zigbee2mqtt/ks.yaml
