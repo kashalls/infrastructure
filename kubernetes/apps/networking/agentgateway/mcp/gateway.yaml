@@ -19,7 +19,14 @@ spec:
       hostname: mcp.ok8.sh
       allowedRoutes:
         namespaces:
-          from: Same
+          from: Selector
+          selector:
+            matchExpressions:
+              - key: kubernetes.io/metadata.name
+                operator: In
+                values:
+                  - flux-system
+                  - networking
       tls:
         certificateRefs:
           - kind: Secret
