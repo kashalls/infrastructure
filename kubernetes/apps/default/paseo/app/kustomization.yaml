@@ -6,6 +6,7 @@ resources:
   - ./ciliumnetworkpolicy.yaml
   - ./externalsecret.yaml
   - ./githubaccesstoken.yaml
+  - ./pocketidoidcclient.yaml
   - ./pvc-zfs.yaml
   - ./helmrelease.yaml
 configMapGenerator:
@@ -17,5 +18,8 @@ configMapGenerator:
       - mcp-headers.sh=./resources/github/mcp-headers.sh
       - git-credential.sh=./resources/github/git-credential.sh
       - gitconfig=./resources/github/gitconfig
+  - name: paseo-pocket-id
+    files:
+      - mcp-headers.sh=./resources/pocket-id/mcp-headers.sh
 generatorOptions:
   disableNameSuffixHash: true

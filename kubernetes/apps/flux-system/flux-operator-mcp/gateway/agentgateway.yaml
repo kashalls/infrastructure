@@ -91,7 +91,7 @@ spec:
         action: Require
         policy:
           matchExpressions:
-            - '"mcp-flux" in jwt.groups'
+            - 'jwt.sub == "client-paseo" || "mcp-flux" in jwt.groups'
             - >-
               has(mcp.resource) || mcp.tool.name in [
               "get_flux_instance",
