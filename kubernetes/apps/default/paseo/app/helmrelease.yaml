@@ -29,6 +29,21 @@ spec:
           secret.reloader.stakater.com/reload: paseo-secret
         pod:
           automountServiceAccountToken: false
+        initContainers:
+          init-tmp:
+            image:
+              repository: docker.io/library/busybox
+              tag: "1.38"
+            command: ["sh", "-c", "mkdir -p /tmp-volume/tmp && chmod 1777 /tmp-volume/tmp"]
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 10m
+              limits:
+                memory: 64Mi
         containers:
           app:
             image:
@@ -127,3 +142,10 @@ spec:
             readOnly: true
       tmp:
         type: emptyDir
+        advancedMounts:
+          paseo:
+            init-tmp:
+              - path: /tmp-volume
+            app:
+              - path: /tmp
+                subPath: tmp
