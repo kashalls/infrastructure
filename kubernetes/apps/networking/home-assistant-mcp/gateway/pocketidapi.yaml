@@ -1,0 +1,14 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/aclerici38/pocket-id-operator/v1.2.0/dist/schemas/pocketidapi_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDAPI
+metadata:
+  name: mcp-home-assistant
+spec:
+  name: Home Assistant MCP
+  resource: https://mcp.ok8.sh/home-assistant
+  permissions:
+    - key: home-assistant:use
+      name: Use the Home Assistant MCP server
+      description: View and change everything in Home Assistant
+      cimdAccess: true

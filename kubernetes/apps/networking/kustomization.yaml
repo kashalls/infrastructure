@@ -13,6 +13,7 @@ resources:
   - ./cloudflare-dns/ks.yaml
   - ./cloudflare-tunnel/ks.yaml
   - ./envoy-gateway/ks.yaml
+  - ./home-assistant-mcp/ks.yaml
   - ./multus/ks.yaml
   - ./pocket-id/ks.yaml
   - ./unifi-dns/ks.yaml
