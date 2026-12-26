@@ -1,0 +1,14 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/aclerici38/pocket-id-operator/v1.2.0/dist/schemas/pocketidapi_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDAPI
+metadata:
+  name: mcp-memini
+spec:
+  name: Memini MCP
+  resource: https://mcp.ok8.sh/memini
+  permissions:
+    - key: memini:use
+      name: Use the Memini MCP server
+      description: Read, write and delete memories in Memini
+      cimdAccess: true

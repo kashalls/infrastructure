@@ -1,0 +1,99 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/agentgateway.dev/agentgatewaybackend_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: memini
+spec:
+  mcp:
+    targets:
+      - name: memini
+        static:
+          host: memini.default.svc.cluster.local
+          port: 8080
+          path: /mcp
+          protocol: StreamableHTTP
+          policies:
+            auth:
+              secretRef:
+                name: memini-secret
+                key: MEMINI_API_KEY
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.networking.k8s.io/httproute_v1.json
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: mcp-memini
+spec:
+  hostnames:
+    - mcp.ok8.sh
+  parentRefs:
+    - name: mcp
+      namespace: networking
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /memini
+        - path:
+            type: Exact
+            value: /.well-known/oauth-protected-resource/memini
+      backendRefs:
+        - group: agentgateway.dev
+          kind: AgentgatewayBackend
+          name: memini
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: mcp-memini-authentication
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: mcp-memini
+  traffic:
+    jwtAuthentication:
+      mode: Strict
+      providers:
+        - issuer: https://id.ok8.sh
+          audiences:
+            - https://mcp.ok8.sh/memini
+          jwks:
+            remote:
+              jwksPath: .well-known/jwks.json
+              backendRef:
+                group: ""
+                kind: Service
+                name: pocket-id
+                namespace: networking
+                port: 1411
+      mcp:
+        resourceMetadata:
+          resource: https://mcp.ok8.sh/memini
+          scopesSupported:
+            - openid
+            - groups
+            - offline_access
+            - memini:use
+          bearerMethodsSupported:
+            - header
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: mcp-memini-authorization
+spec:
+  targetRefs:
+    - group: agentgateway.dev
+      kind: AgentgatewayBackend
+      name: memini
+  backend:
+    mcp:
+      authorization:
+        action: Require
+        policy:
+          matchExpressions:
+            - '"mcp-memini" in jwt.groups'
