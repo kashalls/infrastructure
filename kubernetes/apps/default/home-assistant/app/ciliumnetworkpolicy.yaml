@@ -49,6 +49,14 @@ spec:
         - ports:
             - port: "80"
               protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: entertainment
+            app.kubernetes.io/name: miru
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
     # Integrations: cloud APIs plus devices on the LAN
     - toEntities:
         - world
