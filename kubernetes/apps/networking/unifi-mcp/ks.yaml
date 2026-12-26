@@ -20,3 +20,26 @@ spec:
   interval: 1h
   retryInterval: 1m
   timeout: 5m
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app unifi-mcp-gateway
+spec:
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+  dependsOn:
+    - name: agentgateway-mcp
+    - name: pocket-id
+    - name: unifi-mcp
+  path: ./kubernetes/apps/networking/unifi-mcp/gateway
+  sourceRef:
+    kind: ExternalArtifact
+    name: unifi-mcp
+  prune: true
+  wait: false
+  interval: 1h
+  retryInterval: 1m
+  timeout: 5m
