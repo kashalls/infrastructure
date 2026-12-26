@@ -1,0 +1,14 @@
+---
+apiVersion: unifi.ok8.sh/v1alpha1
+kind: FirewallPolicy
+metadata:
+  name: mosquitto
+spec:
+  consoleRef:
+    name: home
+  source:
+    zone: IoT
+  destination:
+    zone: Dmz
+    addresses: [10.0.20.3]
+    ports: ["1883"]
