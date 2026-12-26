@@ -5,11 +5,17 @@ kind: Kustomization
 resources:
   - ./ciliumnetworkpolicy.yaml
   - ./externalsecret.yaml
+  - ./githubaccesstoken.yaml
   - ./pvc-zfs.yaml
   - ./helmrelease.yaml
 configMapGenerator:
   - name: paseo-claude-code
     files:
       - managed-settings.json=./resources/managed-settings.json
+  - name: paseo-github
+    files:
+      - mcp-headers.sh=./resources/github/mcp-headers.sh
+      - git-credential.sh=./resources/github/git-credential.sh
+      - gitconfig=./resources/github/gitconfig
 generatorOptions:
   disableNameSuffixHash: true
