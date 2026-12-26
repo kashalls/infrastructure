@@ -25,3 +25,8 @@ spec:
         zonePairs:
           - from: Dmz
             to: IoT
+          - from: IoT
+            to: Dmz
+            # The mosquitto LoadBalancer
+            destinations: [10.0.20.3/32]
+            ports: ["1883"]
