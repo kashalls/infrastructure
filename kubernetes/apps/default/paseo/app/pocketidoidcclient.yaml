@@ -14,5 +14,20 @@ spec:
         namespace: flux-system
       clientPermissions:
         - flux:use
+    - apiRef:
+        name: mcp-home-assistant
+        namespace: networking
+      clientPermissions:
+        - home-assistant:use
+    - apiRef:
+        name: mcp-memini
+        namespace: default
+      clientPermissions:
+        - memini:use
+    - apiRef:
+        name: mcp-unifi
+        namespace: networking
+      clientPermissions:
+        - unifi:use
   secret:
     name: paseo-pocket-id-secret
