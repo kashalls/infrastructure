@@ -25,8 +25,8 @@ spec:
       paseo:
         strategy: Recreate
         annotations:
-          configmap.reloader.stakater.com/reload: paseo-claude-code,paseo-github
-          secret.reloader.stakater.com/reload: paseo-secret
+          configmap.reloader.stakater.com/reload: paseo-claude-code,paseo-github,paseo-pocket-id
+          secret.reloader.stakater.com/reload: paseo-secret,paseo-pocket-id-secret
         pod:
           automountServiceAccountToken: false
         initContainers:
@@ -139,6 +139,19 @@ spec:
         name: paseo-github-token-secret
         globalMounts:
           - path: /secrets/github
+            readOnly: true
+      pocket-id:
+        type: configMap
+        name: paseo-pocket-id
+        defaultMode: 0555
+        globalMounts:
+          - path: /etc/paseo-pocket-id
+            readOnly: true
+      pocket-id-credentials:
+        type: secret
+        name: paseo-pocket-id-secret
+        globalMounts:
+          - path: /secrets/pocket-id
             readOnly: true
       tmp:
         type: emptyDir

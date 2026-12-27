@@ -1,9 +1,3 @@
 {
-  "disableClaudeAiConnectors": true,
-  "managedMcpServers": {
-    "flux": {
-      "type": "http",
-      "url": "https://mcp.ok8.sh/flux"
-    }
-  }
+  "disableClaudeAiConnectors": true
 }

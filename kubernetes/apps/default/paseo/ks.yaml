@@ -9,8 +9,12 @@ spec:
     labels:
       app.kubernetes.io/name: *app
   dependsOn:
+    - name: flux-operator-mcp-gateway
+      namespace: flux-system
     - name: onepassword
       namespace: external-secrets
+    - name: pocket-id
+      namespace: networking
   path: ./kubernetes/apps/default/paseo/app
   sourceRef:
     kind: ExternalArtifact
