@@ -38,6 +38,8 @@ spec:
             env: &env
               # renovate: datasource=npm depName=@anthropic-ai/claude-code
               CLAUDE_CODE_VERSION: 2.1.358
+              # renovate: datasource=npm depName=@openai/codex
+              CODEX_VERSION: 0.180.0
               DISABLE_AUTOUPDATER: "1"
               TZ: America/Los_Angeles
               GIT_CONFIG_SYSTEM: /etc/paseo-github/gitconfig
@@ -100,7 +102,7 @@ spec:
         runAsGroup: 1000
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
-        seccompProfile: { type: RuntimeDefault }
+        seccompProfile: { type: Localhost, localhostProfile: profiles/codex-sandbox.json }
     service:
       app:
         ports:
