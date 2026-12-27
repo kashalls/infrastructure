@@ -1,5 +1,0 @@
-[user]
-	name = aevys[bot]
-	email = 138733633+aevys[bot]@users.noreply.github.com
-[credential "https://github.com"]
-	helper = /etc/paseo-github/git-credential.sh
