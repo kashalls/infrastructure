@@ -25,16 +25,26 @@ spec:
       paseo:
         strategy: Recreate
         annotations:
-          configmap.reloader.stakater.com/reload: paseo-claude-code,paseo-github,paseo-pocket-id
+          configmap.reloader.stakater.com/reload: paseo-bootstrap,paseo-claude-code,paseo-github,paseo-pocket-id
           secret.reloader.stakater.com/reload: paseo-secret,paseo-pocket-id-secret
         pod:
           automountServiceAccountToken: false
         initContainers:
-          init-tmp:
-            image:
-              repository: docker.io/library/busybox
-              tag: "1.38"
-            command: ["sh", "-c", "mkdir -p /tmp-volume/tmp && chmod 1777 /tmp-volume/tmp"]
+          bootstrap:
+            image: &image
+              repository: ghcr.io/getpaseo/paseo
+              tag: 0.22.4@sha256:08484d62f217e968f5e473b2cf0ba79f98ae95b0e3df036714e2dc813f1a81b6
+            command: ["sh", "/etc/paseo-bootstrap/bootstrap.sh"]
+            env: &env
+              # renovate: datasource=npm depName=@anthropic-ai/claude-code
+              CLAUDE_CODE_VERSION: 2.1.358
+              DISABLE_AUTOUPDATER: "1"
+              TZ: America/Los_Angeles
+              GIT_CONFIG_SYSTEM: /etc/paseo-github/gitconfig
+              PASEO_HOSTNAMES: "{{ .Release.Name }}.ok8.sh"
+              PASEO_TRUSTED_PROXIES: 172.30.0.0/16
+              NPM_CONFIG_PREFIX: /home/paseo/.local
+              PATH: /home/paseo/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
@@ -43,19 +53,11 @@ spec:
               requests:
                 cpu: 10m
               limits:
-                memory: 64Mi
+                memory: 2Gi
         containers:
           app:
-            image:
-              repository: ghcr.io/getpaseo/paseo
-              tag: 0.22.4@sha256:08484d62f217e968f5e473b2cf0ba79f98ae95b0e3df036714e2dc813f1a81b6
-            env:
-              TZ: America/Los_Angeles
-              GIT_CONFIG_SYSTEM: /etc/paseo-github/gitconfig
-              PASEO_HOSTNAMES: "{{ .Release.Name }}.ok8.sh"
-              PASEO_TRUSTED_PROXIES: 172.30.0.0/16
-              NPM_CONFIG_PREFIX: /home/paseo/.local
-              PATH: /home/paseo/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+            image: *image
+            env: *env
             envFrom:
               - secretRef:
                   name: paseo-secret
@@ -121,6 +123,12 @@ spec:
           - path: /home/paseo
           - path: /workspace
             subPath: workspace
+      bootstrap:
+        type: configMap
+        name: paseo-bootstrap
+        globalMounts:
+          - path: /etc/paseo-bootstrap
+            readOnly: true
       claude-code:
         type: configMap
         name: paseo-claude-code
@@ -157,7 +165,7 @@ spec:
         type: emptyDir
         advancedMounts:
           paseo:
-            init-tmp:
+            bootstrap:
               - path: /tmp-volume
             app:
               - path: /tmp

@@ -11,9 +11,14 @@ spec:
   dependsOn:
     - name: flux-operator-mcp-gateway
       namespace: flux-system
+    - name: home-assistant-mcp-gateway
+      namespace: networking
+    - name: memini-gateway
     - name: onepassword
       namespace: external-secrets
     - name: pocket-id
+      namespace: networking
+    - name: unifi-mcp-gateway
       namespace: networking
   path: ./kubernetes/apps/default/paseo/app
   sourceRef:

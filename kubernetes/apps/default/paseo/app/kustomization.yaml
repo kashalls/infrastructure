@@ -10,6 +10,11 @@ resources:
   - ./pvc-zfs.yaml
   - ./helmrelease.yaml
 configMapGenerator:
+  - name: paseo-bootstrap
+    files:
+      - bootstrap.sh=./resources/bootstrap/bootstrap.sh
+      - claude-mcp.js=./resources/bootstrap/claude-mcp.js
+      - mcp.json=./resources/bootstrap/mcp.json
   - name: paseo-claude-code
     files:
       - managed-settings.json=./resources/managed-settings.json

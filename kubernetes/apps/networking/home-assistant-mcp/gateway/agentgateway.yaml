@@ -89,4 +89,4 @@ spec:
         action: Require
         policy:
           matchExpressions:
-            - '"mcp-home-assistant" in jwt.groups'
+            - 'jwt.sub == "client-paseo" || "mcp-home-assistant" in jwt.groups'

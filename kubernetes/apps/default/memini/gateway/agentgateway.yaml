@@ -96,4 +96,4 @@ spec:
         action: Require
         policy:
           matchExpressions:
-            - '"mcp-memini" in jwt.groups'
+            - 'jwt.sub == "client-paseo" || "mcp-memini" in jwt.groups'
