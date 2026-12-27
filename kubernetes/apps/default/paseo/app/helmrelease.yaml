@@ -25,39 +25,18 @@ spec:
       paseo:
         strategy: Recreate
         annotations:
-          configmap.reloader.stakater.com/reload: paseo-bootstrap,paseo-claude-code,paseo-github,paseo-pocket-id
-          secret.reloader.stakater.com/reload: paseo-secret,paseo-pocket-id-secret
+          secret.reloader.stakater.com/reload: paseo-secret
         pod:
           automountServiceAccountToken: false
-        initContainers:
-          bootstrap:
-            image: &image
-              repository: ghcr.io/getpaseo/paseo
-              tag: 0.22.4@sha256:08484d62f217e968f5e473b2cf0ba79f98ae95b0e3df036714e2dc813f1a81b6
-            command: ["sh", "/etc/paseo-bootstrap/bootstrap.sh"]
-            env: &env
-              # renovate: datasource=npm depName=@anthropic-ai/claude-code
-              CLAUDE_CODE_VERSION: 2.1.358
-              DISABLE_AUTOUPDATER: "1"
-              TZ: America/Los_Angeles
-              GIT_CONFIG_SYSTEM: /etc/paseo-github/gitconfig
-              PASEO_HOSTNAMES: "{{ .Release.Name }}.ok8.sh"
-              PASEO_TRUSTED_PROXIES: 172.30.0.0/16
-              NPM_CONFIG_PREFIX: /home/paseo/.local
-              PATH: /home/paseo/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-            securityContext:
-              allowPrivilegeEscalation: false
-              readOnlyRootFilesystem: true
-              capabilities: { drop: ["ALL"] }
-            resources:
-              requests:
-                cpu: 10m
-              limits:
-                memory: 2Gi
         containers:
           app:
-            image: *image
-            env: *env
+            image:
+              repository: ghcr.io/getpaseo/paseo
+              tag: 0.22.4@sha256:08484d62f217e968f5e473b2cf0ba79f98ae95b0e3df036714e2dc813f1a81b6
+            env:
+              TZ: America/Los_Angeles
+              PASEO_HOSTNAMES: "{{ .Release.Name }}.ok8.sh"
+              PASEO_TRUSTED_PROXIES: 172.30.0.0/16
             envFrom:
               - secretRef:
                   name: paseo-secret
@@ -89,10 +68,10 @@ spec:
               capabilities: { drop: ["ALL"] }
             resources:
               requests:
-                cpu: 250m
-                memory: 1Gi
+                cpu: 10m
+                memory: 256Mi
               limits:
-                memory: 8Gi
+                memory: 1Gi
     defaultPodOptions:
       securityContext:
         runAsNonRoot: true
@@ -121,52 +100,5 @@ spec:
         existingClaim: paseo-zfs
         globalMounts:
           - path: /home/paseo
-          - path: /workspace
-            subPath: workspace
-      bootstrap:
-        type: configMap
-        name: paseo-bootstrap
-        globalMounts:
-          - path: /etc/paseo-bootstrap
-            readOnly: true
-      claude-code:
-        type: configMap
-        name: paseo-claude-code
-        globalMounts:
-          - path: /etc/claude-code
-            readOnly: true
-      github:
-        type: configMap
-        name: paseo-github
-        defaultMode: 0555
-        globalMounts:
-          - path: /etc/paseo-github
-            readOnly: true
-      github-token:
-        type: secret
-        name: paseo-github-token-secret
-        globalMounts:
-          - path: /secrets/github
-            readOnly: true
-      pocket-id:
-        type: configMap
-        name: paseo-pocket-id
-        defaultMode: 0555
-        globalMounts:
-          - path: /etc/paseo-pocket-id
-            readOnly: true
-      pocket-id-credentials:
-        type: secret
-        name: paseo-pocket-id-secret
-        globalMounts:
-          - path: /secrets/pocket-id
-            readOnly: true
       tmp:
         type: emptyDir
-        advancedMounts:
-          paseo:
-            bootstrap:
-              - path: /tmp-volume
-            app:
-              - path: /tmp
-                subPath: tmp
