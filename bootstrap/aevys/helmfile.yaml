@@ -70,7 +70,7 @@ releases:
   - name: onepassword
     namespace: external-secrets
     chart: oci://ghcr.io/bjw-s-labs/helm/app-template
-    version: 5.4.0
+    version: 5.5.2
     values:
       ["../../kubernetes/apps/external-secrets/onepassword/app/helm-values.yaml"]
     needs: ["external-secrets/external-secrets"]
