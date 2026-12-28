@@ -45,13 +45,15 @@ jobs:
           cache: false
           install: false
 
+      # --base skips unchanged HelmReleases, so a dependsOn pointing at one fails as "not found"
       - name: Extract Images
         id: extract
         env:
           MISE_GITHUB_TOKEN: ${{ github.token }}
         run: |
+          git worktree add --detach "$RUNNER_TEMP/base" HEAD^1
           echo 'images<<EOF' >> $GITHUB_OUTPUT
-          mise exec "aqua:home-operations/flate@${FLATE_VERSION}" -- flate diff images -o json >> $GITHUB_OUTPUT
+          mise exec "aqua:home-operations/flate@${FLATE_VERSION}" -- flate diff images -o json --path-orig "$RUNNER_TEMP/base/kubernetes/apps" >> $GITHUB_OUTPUT
           echo 'EOF' >> $GITHUB_OUTPUT
 
   pull-images:
