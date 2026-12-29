@@ -37,6 +37,6 @@ spec:
       gatus.home-operations.com/endpoint: |-
         url: https://id.ok8.sh/healthz
     parentRefs:
-      - name: internal
+      - name: external
         namespace: networking
         sectionName: https
