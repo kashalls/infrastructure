@@ -6,6 +6,11 @@ helmDefaults:
   waitForJobs: true
 
 releases:
+  - name: prometheus-operator-crds
+    namespace: observability
+    chart: oci://ghcr.io/prometheus-community/charts/prometheus-operator-crds
+    version: 34.0.0
+
   - name: cilium
     namespace: kube-system
     chart: oci://quay.io/cilium/charts/cilium
@@ -44,7 +49,7 @@ releases:
     version: v1.22.0
     values:
       ["../../kubernetes/apps/cert-manager/cert-manager/app/helm/values.yaml"]
-    needs: ["kube-system/coredns"]
+    needs: ["kube-system/coredns", "observability/prometheus-operator-crds"]
 
   - name: envoy-gateway
     namespace: networking
@@ -64,7 +69,7 @@ releases:
     version: 0.66.0
     values:
       ["../../kubernetes/apps/flux-system/flux-operator/app/helm-values.yaml"]
-    needs: ["kube-system/coredns"]
+    needs: ["kube-system/coredns", "observability/prometheus-operator-crds"]
     force: true
 
   - name: onepassword
