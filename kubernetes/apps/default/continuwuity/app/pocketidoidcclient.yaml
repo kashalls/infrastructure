@@ -1,0 +1,14 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/aclerici38/pocket-id-operator/v1.3.0/dist/schemas/pocketidoidcclient_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: continuwuity
+spec:
+  name: Matrix
+  clientID: continuwuity
+  callbackUrls:
+    - https://matrix.ok8.sh/_continuwuity/oidc/complete
+  pkceEnabled: true
+  secret:
+    name: continuwuity-pocket-id-secret

@@ -18,6 +18,14 @@ spec:
             - port: "8080"
               protocol: TCP
   egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: networking
+            gateway.envoyproxy.io/owning-gateway-name: external
+      toPorts:
+        - ports:
+            - port: "10443"
+              protocol: TCP
     # Federation: remote homeservers choose their own port
     - toCIDRSet:
         - cidr: 0.0.0.0/0

@@ -31,6 +31,8 @@ spec:
       app:
         type: deployment
         replicas: 1
+        annotations:
+          secret.reloader.stakater.com/reload: &oidcSecret continuwuity-pocket-id-secret
         containers:
           app:
             image:
@@ -56,6 +58,18 @@ spec:
               CONDUWUIT_ALLOW_FEDERATION: true
               CONDUWUIT_CONFIG_RELOAD_SIGNAL: true
               CONDUWUIT_ALLOW_REGISTRATION: true
+              CONDUWUIT_OAUTH__OIDC__DISCOVERY_URL: https://id.ok8.sh
+              CONDUWUIT_OAUTH__OIDC__PROVIDER_NAME: Pocket ID
+              CONDUWUIT_OAUTH__OIDC__CLIENT_ID:
+                valueFrom:
+                  secretKeyRef:
+                    name: *oidcSecret
+                    key: client_id
+              CONDUWUIT_OAUTH__OIDC__CLIENT_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: *oidcSecret
+                    key: client_secret
               # CoreDNS Settings
               CONDUWUIT_QUERY_OVER_TCP_ONLY: true
               CONDUWUIT_IP_LOOKUP_STRATEGY: "1"

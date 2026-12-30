@@ -39,4 +39,5 @@ spec:
                 - default
                 - entertainment
                 - flux-system
+                - networking
                 - observability
