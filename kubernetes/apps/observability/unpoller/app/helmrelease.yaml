@@ -11,7 +11,7 @@ spec:
     spec:
       url: oci://ghcr.io/bjw-s-labs/helm/app-template
       ref:
-        tag: 5.4.0
+        tag: 5.5.2
   install:
     remediation:
       retries: 3
@@ -21,7 +21,7 @@ spec:
       strategy: rollback
       retries: 3
   dependsOn:
-    - name: kube-prometheus-stack
+    - name: victoria-metrics
       namespace: observability
   values:
     controllers:
@@ -30,7 +30,7 @@ spec:
           app:
             image:
               repository: ghcr.io/unpoller/unpoller
-              tag: v5.13.5@sha256:d2c4a434869de0b41d0073c94446de2ee3af18de11d3129add388e719db19878
+              tag: v5.15.1@sha256:cbb873ed8d234f317f605e0ed507ae0d2e809fdccbf928cf03ffdc8bb2524f2e
             env:
               TZ: America/Los_Angeles
               UP_UNIFI_DEFAULT_ROLE: home-ops

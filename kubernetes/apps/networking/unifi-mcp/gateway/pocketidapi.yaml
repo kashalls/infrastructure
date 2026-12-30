@@ -1,0 +1,14 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/aclerici38/pocket-id-operator/v1.2.0/dist/schemas/pocketidapi_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDAPI
+metadata:
+  name: mcp-unifi
+spec:
+  name: UniFi MCP
+  resource: https://mcp.ok8.sh/unifi
+  permissions:
+    - key: unifi:use
+      name: Use the UniFi MCP server
+      description: View and change the UniFi network
+      cimdAccess: true

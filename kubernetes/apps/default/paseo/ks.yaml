@@ -1,0 +1,37 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app paseo
+spec:
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+  dependsOn:
+    - name: flux-operator-mcp-gateway
+      namespace: flux-system
+    - name: home-assistant-mcp-gateway
+      namespace: networking
+    - name: memini-gateway
+    - name: onepassword
+      namespace: external-secrets
+    - name: pocket-id
+      namespace: networking
+    - name: unifi-mcp-gateway
+      namespace: networking
+  path: ./kubernetes/apps/default/paseo/app
+  sourceRef:
+    kind: ExternalArtifact
+    name: paseo
+  components:
+    - ../../../../components/kopiur/backup
+  postBuild:
+    substitute:
+      APP: paseo-zfs
+      KOPIUR_CACHE_CAPACITY: 5Gi
+  prune: true
+  wait: false
+  interval: 1h
+  retryInterval: 1m
+  timeout: 5m

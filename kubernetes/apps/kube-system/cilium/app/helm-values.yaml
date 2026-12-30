@@ -46,6 +46,7 @@ operator:
   rollOutPods: true
 pmtuDiscovery:
   enabled: true
+policyAuditMode: true
 rollOutCiliumPods: true
 routingMode: native
 securityContext:
@@ -70,4 +71,4 @@ securityContext:
       - SYS_RESOURCE
 socketLB:
   enabled: true
-  hostNamespaceOnly: true
+  hostNamespaceOnly: false

@@ -11,7 +11,7 @@ spec:
     spec:
       url: oci://ghcr.io/bjw-s-labs/helm/app-template
       ref:
-        tag: 5.4.0
+        tag: 5.5.2
   install:
     remediation:
       retries: 3
@@ -31,7 +31,7 @@ spec:
           app:
             image:
               repository: ghcr.io/sirkirby/unifi-network-mcp
-              tag: 0.62.1@sha256:9738c178e8ff29572b8420258354bb1d432d355ff2672f60cf460bceba3420f0
+              tag: 0.64.2@sha256:cc77e88752ba3ddda9bcda7a3eed21bf31fb335c723c8f317bf7b681cac61bb7
             env:
               TZ: America/Los_Angeles
               UNIFI_HOST: 10.0.1.1

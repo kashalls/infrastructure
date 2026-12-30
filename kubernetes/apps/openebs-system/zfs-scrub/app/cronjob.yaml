@@ -20,6 +20,9 @@ spec:
       # concurrent resilver slowing things down
       activeDeadlineSeconds: 86400
       template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: zfs-scrub
         spec:
           nodeName: puddle
           # Never (not OnFailure) so each retry is a fresh pod and failed pods

@@ -11,7 +11,7 @@ spec:
     spec:
       url: oci://ghcr.io/bjw-s-labs/helm/app-template
       ref:
-        tag: 5.4.0
+        tag: 5.5.2
   install:
     remediation:
       retries: 3
@@ -59,7 +59,7 @@ spec:
           app:
             image:
               repository: ghcr.io/openclaw/openclaw
-              tag: 2026.12.18-slim@sha256:8a6713e6a364ef4d624b4847e53839b2f637b93f07410e8aaae81feff6d8b8fb
+              tag: 2026.12.24-slim@sha256:64a7b4e0aea60590a18c7c9d4361985adada95776f295b78c30b3cb457f55017
             command: ["node", "/app/dist/index.js", "gateway", "run"]
             env:
               TZ: America/Los_Angeles

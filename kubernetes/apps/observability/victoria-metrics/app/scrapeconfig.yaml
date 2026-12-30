@@ -1,0 +1,14 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/operator.victoriametrics.com/vmscrapeconfig_v1beta1.json
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMScrapeConfig
+metadata:
+  name: &name airgradient
+spec:
+  staticConfigs:
+    - targets: ["airgradient.outsideour.casa:9926", "office.airgradient.outsideour.casa"]
+  path: /metrics
+  relabelConfigs:
+    - action: replace
+      targetLabel: job
+      replacement: *name

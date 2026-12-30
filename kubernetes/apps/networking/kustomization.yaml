@@ -5,12 +5,17 @@ kind: Kustomization
 namespace: networking
 components:
   - ../../components/namespace
+  - ../../components/network-policy
 replacements:
   - path: ../../components/replacements/ks.yaml
 resources:
+  - ./agentgateway/ks.yaml
   - ./cloudflare-dns/ks.yaml
   - ./cloudflare-tunnel/ks.yaml
   - ./envoy-gateway/ks.yaml
+  - ./home-assistant-mcp/ks.yaml
   - ./multus/ks.yaml
+  - ./pocket-id/ks.yaml
   - ./unifi-dns/ks.yaml
   - ./unifi-mcp/ks.yaml
+  - ./unifi-policy-operator/ks.yaml

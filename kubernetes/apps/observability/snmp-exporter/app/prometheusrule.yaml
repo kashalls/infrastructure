@@ -18,7 +18,7 @@ spec:
             severity: critical
         - alert: UPSLowRuntime
           expr: |-
-            upsEstimatedMinutesRemaining <= 20 and on(instance) upsOutputSource{upsOutputSource="battery"} == 1
+            upsEstimatedMinutesRemaining <= 10 and on(instance) upsOutputSource{upsOutputSource="battery"} == 1
           annotations:
             summary: >-
               UPS {{$labels.instance}} has {{$value}} minutes of battery left
@@ -30,6 +30,15 @@ spec:
           annotations:
             summary: >-
               UPS {{$labels.instance}} has {{$value}} active alarm(s)
+          for: 5m
+          labels:
+            severity: warning
+        - alert: UPSDataMissing
+          expr: |-
+            up{job="snmp-exporter"} == 1 unless on(instance) upsOutputVoltage > 0
+          annotations:
+            summary: >-
+              UPS {{$labels.instance}} answers SNMP but reports no UPS readings
           for: 5m
           labels:
             severity: warning

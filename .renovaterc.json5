@@ -63,7 +63,6 @@
         'patch',
       ],
       matchPackageNames: [
-        '/kube-prometheus-stack/',
         '/grafana/',
       ],
       ignoreTests: false,
@@ -78,7 +77,7 @@
       ],
       automerge: true,
       ignoreTests: true,
-      automergeType: 'branch',
+      automergeType: 'pr',
       matchUpdateTypes: [
         'minor',
         'patch',
@@ -96,7 +95,7 @@
         '/^renovatebot\\//',
       ],
       automerge: true,
-      automergeType: 'branch',
+      automergeType: 'pr',
       matchUpdateTypes: [
         'minor',
         'patch',
@@ -115,7 +114,7 @@
         'patch',
       ],
       automerge: true,
-      automergeType: 'branch',
+      automergeType: 'pr',
       ignoreTests: true,
     },
     {
@@ -141,6 +140,20 @@
       matchPackageNames: [
         '/gha-runner-scale-set-controller/',
         '/gha-runner-scale-set/',
+      ],
+      group: {
+        commitMessageTopic: '{{{groupName}}} group',
+      },
+      minimumGroupSize: 2,
+    },
+    {
+      description: 'Agentgateway Group',
+      groupName: 'agentgateway',
+      matchDatasources: [
+        'docker',
+      ],
+      matchPackageNames: [
+        '/agentgateway/',
       ],
       group: {
         commitMessageTopic: '{{{groupName}}} group',

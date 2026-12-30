@@ -18,6 +18,12 @@ spec:
   values:
     hubble:
       enabled: true
+      export:
+        static:
+          enabled: true
+          filePath: stdout
+          allowList:
+            - '{"verdict":["AUDIT"]}'
       metrics:
         enabled:
           - dns:query

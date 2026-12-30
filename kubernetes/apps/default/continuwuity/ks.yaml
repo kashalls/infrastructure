@@ -13,6 +13,8 @@ spec:
   dependsOn:
     - name: onepassword
       namespace: external-secrets
+    - name: pocket-id
+      namespace: networking
   path: ./kubernetes/apps/default/continuwuity/app
   sourceRef:
     kind: ExternalArtifact

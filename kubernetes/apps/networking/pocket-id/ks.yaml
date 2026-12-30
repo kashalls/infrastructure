@@ -1,0 +1,48 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app pocket-id-operator
+spec:
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+  path: ./kubernetes/apps/networking/pocket-id/operator
+  sourceRef:
+    kind: ExternalArtifact
+    name: pocket-id
+  prune: true
+  wait: true
+  interval: 1h
+  retryInterval: 1m
+  timeout: 5m
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app pocket-id
+spec:
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+  dependsOn:
+    - name: pocket-id-operator
+    - name: onepassword
+      namespace: external-secrets
+  path: ./kubernetes/apps/networking/pocket-id/instance
+  sourceRef:
+    kind: ExternalArtifact
+    name: pocket-id
+  components:
+    - ../../../../components/kopiur/backup
+  postBuild:
+    substitute:
+      APP: pocket-id-zfs
+      KOPIUR_CACHE_CAPACITY: 5Gi
+  prune: true
+  wait: false
+  interval: 1h
+  retryInterval: 1m
+  timeout: 5m

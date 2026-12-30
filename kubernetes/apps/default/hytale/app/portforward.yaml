@@ -1,0 +1,13 @@
+---
+apiVersion: unifi.ok8.sh/v1alpha1
+kind: PortForward
+metadata:
+  name: hytale
+spec:
+  consoleRef:
+    name: home
+  protocol: UDP
+  port: 5520
+  targetRef:
+    name: hytale
+    port: 5520

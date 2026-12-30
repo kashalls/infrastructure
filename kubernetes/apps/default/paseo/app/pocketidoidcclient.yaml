@@ -1,0 +1,33 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/aclerici38/pocket-id-operator/v1.2.0/dist/schemas/pocketidoidcclient_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: paseo
+spec:
+  name: Paseo agents
+  clientID: paseo
+  deviceCodeEnabled: false
+  apiAccess:
+    - apiRef:
+        name: mcp-flux
+        namespace: flux-system
+      clientPermissions:
+        - flux:use
+    - apiRef:
+        name: mcp-home-assistant
+        namespace: networking
+      clientPermissions:
+        - home-assistant:use
+    - apiRef:
+        name: mcp-memini
+        namespace: default
+      clientPermissions:
+        - memini:use
+    - apiRef:
+        name: mcp-unifi
+        namespace: networking
+      clientPermissions:
+        - unifi:use
+  secret:
+    name: paseo-pocket-id-secret

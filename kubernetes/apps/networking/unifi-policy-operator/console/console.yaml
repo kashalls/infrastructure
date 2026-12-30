@@ -1,0 +1,32 @@
+---
+apiVersion: unifi.ok8.sh/v1alpha1
+kind: Console
+metadata:
+  name: home
+spec:
+  url: https://10.0.1.1
+  insecureSkipTLSVerify: true
+  mode: Enforce
+  clusterID: puddle
+  credentialsSecretRef:
+    name: unifi-policy-operator-secret
+  sites:
+    - name: Default
+      allow:
+        namespaces:
+          matchExpressions:
+            - key: kubernetes.io/metadata.name
+              operator: In
+              values: [default, entertainment]
+        portForwards:
+          # The lb-pool CiliumLoadBalancerIPPool
+          targets: [10.0.20.0/26]
+          ports: ["5520", "50413"]
+        zonePairs:
+          - from: Dmz
+            to: IoT
+          - from: IoT
+            to: Dmz
+            # The mosquitto LoadBalancer
+            destinations: [10.0.20.3/32]
+            ports: ["1883"]

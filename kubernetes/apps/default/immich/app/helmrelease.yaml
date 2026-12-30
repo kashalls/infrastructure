@@ -11,7 +11,7 @@ spec:
     spec:
       url: oci://ghcr.io/bjw-s-labs/helm/app-template
       ref:
-        tag: 5.4.0
+        tag: 5.5.2
   values:
     defaultPodOptions:
       securityContext:
@@ -31,7 +31,7 @@ spec:
           main:
             image:
               repository: ghcr.io/immich-app/immich-server
-              tag: v3.4.3@sha256:28d427a66d98fd2812211fb596639eab213d3450472b458601cf8de8d2e81440
+              tag: v4.0.1@sha256:f77527b0defb6cb2a031913d654664096258383d80888cae77c15661b9593907
             env:
               TZ: "America/Los_Angeles"
               IMMICH_HOST: "0.0.0.0"
@@ -60,7 +60,7 @@ spec:
           main:
             image:
               repository: ghcr.io/immich-app/immich-machine-learning
-              tag: v3.4.3-openvino
+              tag: v4.0.1-openvino
             env:
               REDIS_HOSTNAME: *redisHostname
               MPLCONFIGDIR: "/cache/matplotlib"
@@ -145,13 +145,6 @@ spec:
         hostPath: /var/mnt/puddle/kubernetes/immich
         globalMounts:
           - path: *mediaLocation
-      import:
-        type: hostPath
-        hostPath: /var/mnt/puddle/kubernetes/immich/upload/1c469f42-6c62-4945-86ae-1f0a172b6bda
-        advancedMounts:
-          immich:
-            main:
-              - path: /import
       cache:
         existingClaim: immich-zfs
         advancedMounts:
@@ -170,6 +163,8 @@ spec:
                 subPath: geocoding
               - path: /usr/src/app/.transformers_cache
                 subPath: transformers
+              - path: /cache
+                subPath: cache
       dev-dri:
         type: hostPath
         hostPath: /dev/dri

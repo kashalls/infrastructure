@@ -1,0 +1,11 @@
+customization:
+    extraKernelArgs:
+        - amd_pstate=active
+        - zfs.zfs_arc_max=8589934592 # 8 GiB ARC cap
+    systemExtensions:
+        officialExtensions:
+            - siderolabs/amd-ucode
+            - siderolabs/nvidia-container-toolkit-lts
+            - siderolabs/nvidia-open-gpu-kernel-modules-lts
+            - siderolabs/realtek-firmware
+            - siderolabs/zfs
