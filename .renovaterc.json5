@@ -147,6 +147,20 @@
       minimumGroupSize: 2,
     },
     {
+      description: 'Agentgateway Group',
+      groupName: 'agentgateway',
+      matchDatasources: [
+        'docker',
+      ],
+      matchPackageNames: [
+        '/agentgateway/',
+      ],
+      group: {
+        commitMessageTopic: '{{{groupName}}} group',
+      },
+      minimumGroupSize: 2,
+    },
+    {
       description: 'Flux Operator Group',
       groupName: 'flux-operator',
       matchDatasources: [
