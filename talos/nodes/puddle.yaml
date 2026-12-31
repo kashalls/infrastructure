@@ -5,45 +5,9 @@ machine:
     crt: op://Kubernetes/talos/CERTS_OS_CRT
     key: op://Kubernetes/talos/CERTS_OS_KEY
   features:
-    apidCheckExtKeyUsage: true
     diskQuotaSupport: true
-    hostDNS:
-      enabled: true
-      resolveMemberNames: true
-      forwardKubeDNSToHost: true # Requires Cilium socketLB features
-    kubePrism:
-      enabled: true
-      port: 7445
-    kubernetesTalosAPIAccess:
-      enabled: true
-      allowedRoles: ["os:admin"]
-      allowedKubernetesNamespaces: ["actions-runner-system", "system-upgrade"]
-  kubelet:
-    defaultRuntimeSeccompProfileEnabled: true
-    disableManifestsDirectory: true
-    image: ghcr.io/siderolabs/kubelet:v1.38.0
-    nodeIP:
-      validSubnets: ["10.0.10.0/24"]
-    extraConfig:
-      maxPods: 250
-      crashLoopBackOff:
-        maxContainerRestartPeriod: 60s
-      imageMaximumGCAge: 168h
-      maxParallelImagePulls: 3
-      serializeImagePulls: false
-      shutdownGracePeriod: 90s
-      shutdownGracePeriodCriticalPods: 60s
-  nodeLabels:
-    topology.kubernetes.io/zone: controlplane
-  install:
-    image: factory.talos.dev/metal-installer/33e4bb6571dda2fc2f462776ef0efb8f4f7d333c25e783b345a73b8308a90bae:v1.15.0
-    diskSelector:
-      serial: 50026B76878F13D4
   token: op://Kubernetes/talos/TRUSTDINFO_TOKEN
   type: controlplane
-  udev:
-    rules:
-      - SUBSYSTEM=="drm", KERNEL=="renderD*", GROUP="44", MODE="0660" # Intel GPU
 cluster:
   ca:
     crt: op://Kubernetes/talos/CERTS_K8S_CRT
@@ -52,20 +16,11 @@ cluster:
   controlPlane:
     endpoint: https://10.0.10.40:6443
   id: op://Kubernetes/talos/CLUSTER_ID
-  network:
-    cni:
-      name: none
-    dnsDomain: cluster.local
-    podSubnets: ["172.30.0.0/16"]
-    serviceSubnets: ["172.31.0.0/16"]
   secret: op://Kubernetes/talos/CLUSTER_SECRET
   token: op://Kubernetes/talos/SECRETS_BOOTSTRAPTOKEN
   aggregatorCA:
     crt: op://Kubernetes/talos/CERTS_K8SAGGREGATOR_CRT
     key: op://Kubernetes/talos/CERTS_K8SAGGREGATOR_KEY
-  allowSchedulingOnControlPlanes: true
-  discovery:
-    enabled: false
   secretboxEncryptionSecret: op://Kubernetes/talos/SECRETS_ENCRYPTIONSECRET
   serviceAccount:
     key: op://Kubernetes/talos/CERTS_KUBERNETES_SERVICEACCOUNT_KEY
@@ -77,6 +32,61 @@ nameservers:
   - address: 10.0.10.1
 searchDomains:
   disableDefault: true
+hostDNS:
+  enabled: true
+  resolveMemberNames: true
+  forwardKubeDNSToHost: true # Requires Cilium socketLB features
+---
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+installer:
+  image: factory.talos.dev/metal-installer/33e4bb6571dda2fc2f462776ef0efb8f4f7d333c25e783b345a73b8308a90bae:v1.15.0
+provisioning:
+  diskSelector:
+    match: disk.serial == "50026B76878F13D4"
+  wipe: false
+---
+apiVersion: v1alpha1
+kind: UdevRulesConfig
+rules:
+  - SUBSYSTEM=="drm", KERNEL=="renderD*", GROUP="44", MODE="0660" # Intel GPU
+---
+apiVersion: v1alpha1
+kind: KubeNetworkConfig
+dnsDomain: cluster.local
+podSubnets: ["172.30.0.0/16"]
+serviceSubnets: ["172.31.0.0/16"]
+---
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+nodeIP:
+  validSubnets: ["10.0.10.0/24"]
+labels:
+  node-role.kubernetes.io/control-plane: ""
+  topology.kubernetes.io/zone: controlplane
+---
+apiVersion: v1alpha1
+kind: KubeletConfig
+image: ghcr.io/siderolabs/kubelet:v1.38.0
+defaultRuntimeSeccompProfileEnabled: true
+config:
+  maxPods: 250
+  crashLoopBackOff:
+    maxContainerRestartPeriod: 60s
+  imageMaximumGCAge: 168h
+  maxParallelImagePulls: 3
+  serializeImagePulls: false
+  shutdownGracePeriod: 90s
+  shutdownGracePeriodCriticalPods: 60s
+---
+apiVersion: v1alpha1
+kind: KubePrismConfig
+port: 7445
+---
+apiVersion: v1alpha1
+kind: KubeTalosAPIAccessConfig
+allowedRoles: ["os:admin"]
+allowedKubernetesNamespaces: ["actions-runner-system", "system-upgrade"]
 ---
 apiVersion: v1alpha1
 kind: SysctlConfig

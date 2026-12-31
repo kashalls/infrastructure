@@ -45,7 +45,7 @@ description = "Upgrade Kubernetes to the kubelet version in the node config"
 usage = 'arg "[node]" default="puddle" help="Node to upgrade Kubernetes on"'
 confirm = { message = "Upgrade Kubernetes on {{ usage.node }}?", default = "no" }
 run = '''
-version="$(yq 'select(document_index == 0).machine.kubelet.image | split(":") | .[1]' "nodes/${usage_node}.yaml")"
+version="$(yq 'select(.kind == "KubeletConfig").image | split(":") | .[1]' "nodes/${usage_node}.yaml")"
 curl -fsSL -o /dev/null "https://github.com/siderolabs/kubelet/releases/tag/${version}"
 address="$(talosctl --context "$usage_node" config info -o json | jq -r -e '.endpoints[0]')"
 talosctl --context "$usage_node" -n "$address" upgrade-k8s --to "$version"
