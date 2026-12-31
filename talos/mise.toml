@@ -34,8 +34,9 @@ run = '''
 role="$(grep -oP '^# role: \K\S+' "nodes/${usage_node}.yaml" || true)"
 address="$(talosctl --context "$usage_node" config info -o json | jq -r -e '.endpoints[0]')"
 image="$(grep -o -m1 'factory\.talos\.dev/[^[:space:]]*' "nodes/${usage_node}.yaml")"
-args=()
-if [[ "$role" == "kiosk" ]]; then args+=(--drain=false); fi
+# Envoy's 10m termination grace period outlasts the default 5m drain timeout
+args=(--drain-timeout=15m)
+if [[ "$role" == "kiosk" ]]; then args=(--drain=false); fi
 talosctl --context "$usage_node" -n "$address" upgrade --image="$image" "${args[@]}"
 '''
 
