@@ -38,16 +38,9 @@ spec:
                 - |
                   set -eu
 
-                  # The node's own zpool binary is used rather than a ZFS build
-                  # shipped in this image: it is version-matched to the loaded
-                  # kernel module by construction. Talos links it against musl,
-                  # hence the alpine base.
-                  export LD_LIBRARY_PATH=/hostlib
-
-                  # The ZFS extension links libblkid/libuuid from Talos' /usr/lib,
-                  # which kubelet cannot hostPath-mount.
-                  apk add --no-cache libblkid libuuid
-                  ZPOOL=/hostsbin/zpool
+                  # Run the node's own zpool inside the host root: it is version-matched
+                  # to the loaded kernel module and finds the libraries it links there.
+                  zpool() { chroot /host /usr/local/sbin/zpool "$@"; }
                   failed=0
 
                   for pool in $ZFS_POOLS; do
@@ -57,12 +50,12 @@ spec:
 
                     # A scrub already running (or a resilver) makes `zpool scrub`
                     # fail; treat that as nothing to do rather than an error.
-                    if "$ZPOOL" status "$pool" | grep -qE "scrub in progress|resilver in progress"; then
+                    if zpool status "$pool" | grep -qE "scrub in progress|resilver in progress"; then
                       echo "Scrub or resilver already running on $pool, skipping"
                       continue
                     fi
 
-                    if ! "$ZPOOL" scrub "$pool"; then
+                    if ! zpool scrub "$pool"; then
                       echo "FAILED to start scrub on $pool"
                       failed=1
                       continue
@@ -70,12 +63,12 @@ spec:
 
                     # Poll to completion so the Job's lifetime reflects the real
                     # scrub, which keeps concurrencyPolicy Forbid meaningful.
-                    while "$ZPOOL" status "$pool" | grep -q "scrub in progress"; do
-                      "$ZPOOL" status "$pool" | grep -A2 "scan:"
+                    while zpool status "$pool" | grep -q "scrub in progress"; do
+                      zpool status "$pool" | grep -A2 "scan:"
                       sleep 300
                     done
 
-                    status=$("$ZPOOL" status "$pool")
+                    status=$(zpool status "$pool")
                     scan=$(printf '%s\n' "$status" | grep "scan:" || true)
                     errs=$(printf '%s\n' "$status" | grep "errors:" || true)
                     echo "$scan"
@@ -93,7 +86,7 @@ spec:
                       echo "SCRUB REPAIRED DATA on $pool, a disk is suspect"
                       failed=1
                     fi
-                    if ! "$ZPOOL" status -x "$pool" | grep -q "is healthy"; then
+                    if ! zpool status -x "$pool" | grep -q "is healthy"; then
                       echo "POOL $pool IS NOT HEALTHY"
                       failed=1
                     fi
@@ -102,7 +95,7 @@ spec:
                   echo "===================================================="
                   echo "All scrubs finished (failed=$failed)"
                   echo "===================================================="
-                  "$ZPOOL" list
+                  zpool list
 
                   exit "$failed"
               env:
@@ -122,24 +115,10 @@ spec:
                 privileged: true
                 runAsUser: 0
               volumeMounts:
-                - name: hostsbin
-                  mountPath: /hostsbin
+                - name: host
+                  mountPath: /host
                   readOnly: true
-                - name: hostlib
-                  mountPath: /hostlib
-                  readOnly: true
-                - name: devzfs
-                  mountPath: /dev/zfs
           volumes:
-            - name: hostsbin
+            - name: host
               hostPath:
-                path: /usr/local/sbin
-                type: Directory
-            - name: hostlib
-              hostPath:
-                path: /usr/local/lib
-                type: Directory
-            - name: devzfs
-              hostPath:
-                path: /dev/zfs
-                type: CharDevice
+                path: /
