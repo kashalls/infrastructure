@@ -118,15 +118,3 @@ radarr:
   quality_profile: "[SQP] SQP-1 (2160p)"
   search: false
   root_folder_path: /media/Library/Movies
-
-
-trakt:
-  client_id: <<KOMETA_TRAKT_CLIENT_ID>>
-  client_secret: <<KOMETA_TRAKT_CLIENT_SECRET>>
-  authorization:
-    access_token: <<KOMETA_TRAKT_ACCESS_TOKEN>>
-    token_type: Bearer
-    expires_in: <<KOMETA_TRAKT_EXPIRES_IN>>
-    refresh_token: <<KOMETA_TRAKT_REFRESH_TOKEN>>
-    scope: public
-    created_at: <<KOMETA_TRAKT_CREATED_AT>>

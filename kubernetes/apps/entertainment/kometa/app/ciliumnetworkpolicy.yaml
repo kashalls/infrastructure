@@ -29,7 +29,7 @@ spec:
         - ports:
             - port: "80"
               protocol: TCP
-    # TMDb, OMDb, Trakt, MDBList and MyAnimeList
+    # TMDb, OMDb, MDBList and MyAnimeList
     - toCIDRSet:
         - cidr: 0.0.0.0/0
           except:
