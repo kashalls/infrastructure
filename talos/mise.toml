@@ -19,7 +19,9 @@ address="$(talosctl --context "$usage_node" config info -o json | jq -r -e '.end
 args=(--mode "$usage_mode")
 talosctl --context "$usage_node" -n "$address" get machineconfig &>/dev/null || args+=(--insecure)
 if [[ "${usage_dry_run:-false}" == "true" ]]; then args+=(--dry-run); fi
+# EtcdCAConfig takes plain PEM, but 1Password holds the base64 values from the Talos secrets bundle
 op inject -i "nodes/${usage_node}.yaml" \
+    | yq '(select(.kind == "EtcdCAConfig") | .issuingCA[]) |= @base64d' \
     | talosctl machineconfig patch "$base" "${patches[@]}" --patch @/dev/stdin \
     | talosctl --context "$usage_node" -n "$address" apply-config "${args[@]}" -f /dev/stdin
 '''
@@ -123,7 +125,8 @@ for file in nodes/*.yaml; do
         exit 1
     fi
     echo "Validating $node"
-    talosctl machineconfig patch "$base" "${patches[@]}" --patch @/dev/stdin <<<"$patch" |
+    yq '(select(.kind == "EtcdCAConfig") | .issuingCA[]) |= @base64d' <<<"$patch" |
+        talosctl machineconfig patch "$base" "${patches[@]}" --patch @/dev/stdin |
         talosctl validate --strict --mode metal --config /dev/stdin
 done
 '''
