@@ -108,6 +108,11 @@ jobs:
           MISE_GITHUB_TOKEN: ${{ github.token }}
         run: mise exec "aqua:home-operations/flate@${FLATE_VERSION}" -- flate test
 
+      - name: Run Flate (aevys)
+        env:
+          MISE_GITHUB_TOKEN: ${{ github.token }}
+        run: mise exec "aqua:home-operations/flate@${FLATE_VERSION}" -- flate test --path ./kubernetes/clusters/aevys
+
   talos:
     name: Talos
     runs-on: ubuntu-26.04
