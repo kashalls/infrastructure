@@ -47,8 +47,7 @@ This repository uses the following layout for [Kubernetes](./kubernetes/).
 ├── 📝 helmfile.yaml         # Helmreleases required to bootstrap Flux.
 └── 📝 secrets.yaml.tpl      # Secrets required to bootstrap Flux.
 📁 kubernetes
-├── 📁 apps                  # Application configurations, synced by puddle.
-├── 📁 clusters              # Flux entry points for other clusters, reusing apps.
+├── 📁 apps                  # Application configurations.
 └── 📁 components            # Shared Kustomize components.
 📁 talos
 ├── 📁 nodes                 # Talos configuration per node; each node is its own cluster.
