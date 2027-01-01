@@ -254,6 +254,10 @@ timeout: 5m
 ---
 apiVersion: v1alpha1
 kind: KernelModuleConfig
+name: zfs
+---
+apiVersion: v1alpha1
+kind: KernelModuleConfig
 name: nvidia
 ---
 apiVersion: v1alpha1
