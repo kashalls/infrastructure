@@ -40,7 +40,7 @@ hostDNS:
 apiVersion: v1alpha1
 kind: UnattendedInstallConfig
 installer:
-  image: factory.talos.dev/metal-installer/33e4bb6571dda2fc2f462776ef0efb8f4f7d333c25e783b345a73b8308a90bae:v1.15.0
+  image: factory.talos.dev/metal-installer/ea97fc97eecda7434ab860719e8039a97b68bd5fa6249f358be687928de2d7db:v1.15.0
 provisioning:
   diskSelector:
     match: disk.serial == "50026B76878F13D4"
@@ -256,3 +256,102 @@ apiVersion: v1alpha1
 kind: WatchdogTimerConfig
 device: /dev/watchdog0
 timeout: 5m
+---
+# libvirtd's services only start once /etc/passwd and /etc/group exist
+apiVersion: v1alpha1
+kind: EtcFileConfig
+name: passwd
+mode: 0o644
+contents: |
+  root:x:0:0:root:/root:/bin/sh
+  qemu:x:107:107:qemu:/var/lib/libvirt:/bin/false
+  nobody:x:65534:65534:nobody:/:/bin/false
+---
+apiVersion: v1alpha1
+kind: EtcFileConfig
+name: group
+mode: 0o644
+contents: |
+  root:x:0:
+  kvm:x:36:qemu
+  qemu:x:107:
+  nobody:x:65534:
+---
+apiVersion: v1alpha1
+kind: VLANConfig
+name: bond0.50
+parent: bond0
+vlanID: 50
+mtu: 1500
+---
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: vm-images
+volumeType: directory
+---
+apiVersion: v1alpha1
+kind: ContentLibraryConfig
+name: images
+backing:
+  volume: vm-images
+---
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: vm-disks
+volumeType: directory
+---
+apiVersion: v1alpha1
+kind: StoragePoolConfig
+name: vms
+volume:
+  name: vm-disks
+---
+apiVersion: v1alpha1
+kind: VirtualMachineConfig
+name: agents
+powerState: running
+cpu:
+  count: 8
+memory:
+  size: 16GiB
+firmware:
+  type: uefi
+disks:
+  - name: root
+    pool: vms
+    size: 100GiB
+    bootOrder: 1
+    provision:
+      fromImage:
+        library: images
+        file: debian-13-generic-amd64-20261231-2709.qcow2
+        digest: sha512:4fdebd4ab7a53cbda68137f4831551c8d64b0560ec406506bce3d4ecd515b75353ded910e9eb051144d2ef2b4e74d05221c2e6eb5c5b29dcdc9e30ffb88d9ab4
+console:
+  serial:
+    enabled: true
+networking:
+  interfaces:
+    - name: agents
+      link: bond0.50
+      hardwareAddr: "52:54:00:0a:32:0a"
+guest:
+  cloudInit:
+    pool: vms
+    metaData: |
+      instance-id: agents-001
+      local-hostname: agents
+    userData: |
+      #cloud-config
+      users:
+        - name: kashall
+          groups: [sudo]
+          shell: /bin/bash
+          lock_passwd: true
+          sudo: "ALL=(ALL) NOPASSWD:ALL"
+          ssh_authorized_keys:
+            - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPZh6Rn2tQ5jbxP/TJXQTdxFymMuwSySThx/Xv6B40uv
+      package_update: true
+      package_upgrade: true
+      packages: [qemu-guest-agent, unattended-upgrades]
+      runcmd:
+        - [systemctl, enable, --now, qemu-guest-agent]

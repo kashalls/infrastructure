@@ -8,5 +8,6 @@ customization:
         officialExtensions:
             - siderolabs/amd-ucode
             - siderolabs/i915
+            - siderolabs/libvirtd
             - siderolabs/mei
             - siderolabs/zfs
