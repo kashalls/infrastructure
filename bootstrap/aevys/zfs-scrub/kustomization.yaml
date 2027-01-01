@@ -1,0 +1,27 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: openebs-system
+resources:
+  - ../../../kubernetes/apps/openebs-system/zfs-scrub/app
+patches:
+  - target:
+      kind: CronJob
+      name: zfs-scrub
+    patch: |-
+      apiVersion: batch/v1
+      kind: CronJob
+      metadata:
+        name: zfs-scrub
+      spec:
+        jobTemplate:
+          spec:
+            template:
+              spec:
+                nodeName: aevys
+                containers:
+                  - name: zfs-scrub
+                    env:
+                      - name: ZFS_POOLS
+                        value: luddle
