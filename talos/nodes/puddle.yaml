@@ -279,9 +279,9 @@ contents: |
 ---
 apiVersion: v1alpha1
 kind: VLANConfig
-name: bond0.50
+name: bond0.20
 parent: bond0
-vlanID: 50
+vlanID: 20
 mtu: 1500
 ---
 apiVersion: v1alpha1
@@ -332,14 +332,29 @@ console:
 networking:
   interfaces:
     - name: agents
-      link: bond0.50
-      hardwareAddr: "52:54:00:0a:32:0a"
+      link: bond0.20
+      hardwareAddr: "52:54:00:0a:14:82"
 guest:
   cloudInit:
     pool: vms
     metaData: |
       instance-id: agents-001
       local-hostname: agents
+    networkConfig: |
+      version: 2
+      ethernets:
+        agents:
+          match:
+            macaddress: "52:54:00:0a:14:82"
+          addresses: [10.0.20.130/24]
+          nameservers:
+            addresses: [10.0.20.1]
+          routes:
+            - to: 0.0.0.0/0
+              via: 10.0.20.1
+            # Load balancer IPs are routed over BGP, not on this VLAN
+            - to: 10.0.20.0/25
+              via: 10.0.20.1
     userData: |
       #cloud-config
       users:
