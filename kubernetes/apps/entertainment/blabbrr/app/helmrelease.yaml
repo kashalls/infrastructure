@@ -1,0 +1,113 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: blabbrr
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+      ref:
+        tag: 5.5.2
+  interval: 1h
+  values:
+    controllers:
+      blabbrr:
+        strategy: Recreate
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          automountServiceAccountToken: false
+          # BLABBRR_* service links would be read as legacy settings
+          enableServiceLinks: false
+        initContainers:
+          import-thelounge:
+            image: &image
+              repository: ghcr.io/autobrr/blabbrr
+              tag: sha-e48d870@sha256:5981e5910d1fddeaa55810e1e2f209b30978a33334788e9a5f6a857c474d6b9e
+            # Networks that already exist are skipped, so restarts are safe
+            args: ["import-thelounge", "--from", "/thelounge", "--data-dir", "/data"]
+            securityContext: &securityContext
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: {drop: ["ALL"]}
+        containers:
+          app:
+            image: *image
+            env:
+              TZ: America/Los_Angeles
+              BLABBRR__BASE_URL: /
+              BLABBRR__PUBLIC_URL: https://blabbrr.ok8.sh/
+              BLABBRR__OIDC_ENABLED: "true"
+              BLABBRR__OIDC_DISABLE_BUILT_IN_LOGIN: "true"
+              BLABBRR__OIDC_REDIRECT_URL: https://blabbrr.ok8.sh/api/auth/oidc/callback
+              BLABBRR__OIDC_ISSUER:
+                valueFrom:
+                  secretKeyRef:
+                    name: &secret blabbrr-pocket-id-secret
+                    key: issuer_url
+              BLABBRR__OIDC_CLIENT_ID:
+                valueFrom:
+                  secretKeyRef:
+                    name: *secret
+                    key: client_id
+              BLABBRR__OIDC_CLIENT_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: *secret
+                    key: client_secret
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: &health /api/auth/check-setup
+                    port: &port 7478
+              readiness: *probe
+            securityContext: *securityContext
+            resources:
+              requests:
+                cpu: 10m
+              limits:
+                memory: 1Gi
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: {type: RuntimeDefault}
+    service:
+      app:
+        ports:
+          http:
+            port: *port
+    route:
+      app:
+        annotations:
+          gatus.home-operations.com/endpoint: |-
+            path: /api/auth/check-setup
+        hostnames:
+          - "{{ .Release.Name }}.ok8.sh"
+        parentRefs:
+          - name: internal
+            namespace: networking
+            sectionName: https
+    persistence:
+      data:
+        existingClaim: blabbrr-zfs
+        globalMounts:
+          - path: /data
+      thelounge:
+        existingClaim: thelounge-zfs
+        advancedMounts:
+          blabbrr:
+            import-thelounge:
+              - path: /thelounge
+                subPath: thelounge
+      tmp:
+        type: emptyDir
