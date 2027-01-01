@@ -7,6 +7,10 @@ serviceAccount:
 service:
   name: kube-dns
   clusterIP: 172.31.0.10
+  clusterIPs:
+    - 172.31.0.10
+    - fddb:dead:beef:200::a
+  ipFamilyPolicy: PreferDualStack
 servers:
   - zones:
       - zone: .
