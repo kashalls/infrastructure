@@ -2,6 +2,8 @@ customization:
     extraKernelArgs:
         - amd_pstate=active
         - zfs.zfs_arc_max=8589934592 # 8 GiB ARC cap
+    secureboot:
+        includeWellKnownCertificates: true
     systemExtensions:
         officialExtensions:
             - siderolabs/amd-ucode

@@ -93,7 +93,9 @@ arg "<version>" help="Talos version"
 '''
 run = '''
 schematic="$(mise run //talos:generate-schematic "$usage_node")"
-curl -fL -o "talos-${usage_version}.iso" "https://factory.talos.dev/image/${schematic}/${usage_version}/metal-amd64.iso"
+secureboot=""
+if grep -q 'metal-installer-secureboot/' "nodes/${usage_node}.yaml"; then secureboot="-secureboot"; fi
+curl -fL -o "talos-${usage_version}.iso" "https://factory.talos.dev/image/${schematic}/${usage_version}/metal-amd64${secureboot}.iso"
 '''
 
 [tasks.generate-schematic]

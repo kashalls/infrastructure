@@ -40,7 +40,7 @@ hostDNS:
 apiVersion: v1alpha1
 kind: UnattendedInstallConfig
 installer:
-  image: factory.talos.dev/metal-installer/3342b094d94a1f54777eaaca9d3270c6c8077ad8d616902064f77f32b0c348d8:v1.15.0
+  image: factory.talos.dev/metal-installer-secureboot/1094dd1f7651a4d5bacd3570efaf4bbc297b597aa9a045ba089abcff5e575e52:v1.15.0
 provisioning:
   diskSelector:
     match: disk.serial == "21022C5EF9A5"
