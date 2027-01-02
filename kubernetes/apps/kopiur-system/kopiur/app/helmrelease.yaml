@@ -11,7 +11,7 @@ spec:
     spec:
       url: oci://ghcr.io/home-operations/charts/kopiur
       ref:
-        tag: 0.11.7
+        tag: 0.11.8
   install:
     remediation:
       retries: -1
